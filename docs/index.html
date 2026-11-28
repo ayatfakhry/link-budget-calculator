@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Link budget calculator</title>
+<style>
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b2430;background:#f4f7fb}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{background:#12304f;color:#fff;padding:24px 0}header h1{margin:0 0 6px;font-size:1.6rem}header p{margin:0;color:#d3e0ef}
+.banner{background:#fff4e5;border-left:4px solid #d95f02;padding:10px 14px;margin:16px 0;border-radius:6px}
+.card{background:#fff;border:1px solid #dbe3ee;border-radius:10px;padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:.82rem;color:#5a6677;gap:3px}
+input,select{font:inherit;padding:6px 8px;border:1px solid #dbe3ee;border-radius:6px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #dbe3ee;padding:5px 10px;text-align:right}
+th{background:#eef3fa}th:first-child,td:first-child{text-align:left}
+.good{color:#1a7f4b;font-weight:600}.bad{color:#b42318;font-weight:600}
+code{background:#eef3fa;padding:1px 5px;border-radius:4px}.src{font-size:.8rem;color:#5a6677}
+h2{font-size:1.2rem;margin:18px 0 6px}
+</style></head><body>
+<header><div class="wrap"><h1>Link budget calculator</h1>
+<p>Free-space satellite-to-ground link: path loss, EIRP, G/T, C/N0, Eb/N0 and margin. Version 0.1.0.</p></div></header>
+<div class="wrap">
+<div class="banner">Free-space budget only. Atmosphere, rain, pointing, polarisation and implementation losses are numbers you enter.
+Not checked against a measured link.</div>
+<h2>Inputs</h2>
+<div class="card">
+<label>Example <select id="ex"></select></label>
+<div class="grid" style="margin-top:10px">
+<label>Frequency (MHz)<input id="f" type="number" step="any"></label>
+<label>Transmit power (W)<input id="p" type="number" step="any"></label>
+<label>Transmit antenna gain (dBi)<input id="gt" type="number" step="any"></label>
+<label>Transmit-side loss (dB)<input id="lt" type="number" step="any"></label>
+<label>Altitude (km)<input id="alt" type="number" step="any"></label>
+<label>Elevation (deg)<input id="el" type="number" step="any"></label>
+<label>Distance override (km, empty = from altitude)<input id="dist" type="number" step="any"></label>
+<label>Other losses (dB): atmosphere, pointing, polarisation<input id="ol" type="number" step="any"></label>
+<label>Receive antenna<select id="rxm"><option value="gain">gain in dBi</option><option value="dish">dish diameter</option></select></label>
+<label>Receive gain (dBi)<input id="rg" type="number" step="any"></label>
+<label>Dish diameter (m)<input id="dd" type="number" step="any"></label>
+<label>Dish efficiency<input id="de" type="number" step="any" value="0.55"></label>
+<label>Antenna temperature (K)<input id="ta" type="number" step="any"></label>
+<label>LNA noise figure (dB)<input id="nf" type="number" step="any"></label>
+<label>Data rate (bit/s)<input id="rb" type="number" step="any"></label>
+<label>Required Eb/N0<select id="rq"><option value="ber">uncoded BPSK/QPSK at BER</option><option value="manual">my value (dB)</option></select></label>
+<label>Target BER<input id="ber" type="number" step="any" value="1e-5"></label>
+<label>Required Eb/N0 (dB)<input id="req" type="number" step="any"></label>
+<label>Implementation loss (dB)<input id="il" type="number" step="any"></label>
+</div></div>
+<h2>Budget</h2>
+<div class="card"><table id="out"></table><div id="err" class="bad"></div></div>
+<h2>Checks</h2>
+<div class="card"><p><b>Formulas</b> against independent forms: path loss within 0.0078 dB, dish gain within 0.007 dB, uncoded BPSK/QPSK Eb/N0 9.59 dB at BER 1e-5 and 10.53 dB at 1e-6. Criteria met. These show the code implements the formulas, not that the formulas describe a real link.<br><span class='src'>Source: <code>results/validation_formulas.json</code>.</span></p><p><b>Slant range against Skyfield</b>: 457 ISS samples at 5 degrees elevation or more, largest difference 0.69 percent, median 0.09 percent. Criterion (1 percent) met.<br><span class='src'>Source: <code>results/validation_range.json</code>.</span></p></div>
+<h2>Limits</h2>
+<div class="card"><ul><li>Free-space budget only. Real links also lose power to the atmosphere and rain, which grow with frequency and with lower elevation; enter your own values.</li><li>Not checked against a measured link, a mission link budget or a vendor tool.</li><li>Spherical Earth: slant range is within about 1 percent of the WGS84 value for the ISS passes tested.</li><li>Noise: no feed-line loss before the LNA, no sky or Sun noise model. Put them in the antenna temperature.</li><li>Modulation: only uncoded BPSK/QPSK has a built-in BER curve. No coding gain, fading margin or Doppler.</li><li>The three examples use made-up but typical values and are not the parameters of any real mission.</li><li>Not peer reviewed.</li></ul><div class="src">Source: <code>README.md</code>.</div></div>
+</div>
+<script>// Link budget arithmetic: the same formulas as src/linkbudget/core.py. Units: dBW, dBi, dB, K, Hz, km.
+(function (root) {
+  const C = 299792458.0, KJ = 1.380649e-23, KDBW = 10 * Math.log10(KJ), RE = 6378.137, T0 = 290.0;
+  const log10 = Math.log10;
+  function fsplDb(dKm, f) { return 20 * log10(4 * Math.PI * dKm * 1000 * f / C); }
+  function slantRangeKm(alt, elev) {
+    const e = elev * Math.PI / 180, r = RE + alt;
+    return Math.sqrt(r * r - Math.pow(RE * Math.cos(e), 2)) - RE * Math.sin(e);
+  }
+  function dishGainDbi(D, f, eta) { return 10 * log10(eta * Math.pow(Math.PI * D * f / C, 2)); }
+  function systemNoiseTempK(tant, nf) { return tant + T0 * (Math.pow(10, nf / 10) - 1); }
+  function erfc(x) {  // complementary error function, W. J. Cody style rational approximation via series/continued fraction
+    const z = Math.abs(x);
+    let r;
+    if (z < 2.5) {  // Taylor series of erf
+      let sum = z, term = z;
+      for (let n = 1; n < 200; n++) { term *= -z * z / n; const add = term / (2 * n + 1); sum += add; if (Math.abs(add) < 1e-17) break; }
+      r = 1 - 2 / Math.sqrt(Math.PI) * sum;
+    } else {  // continued fraction for erfc
+      let f = 0;
+      for (let k = 60; k >= 1; k--) f = k / 2 / (z + f);
+      r = Math.exp(-z * z) / Math.sqrt(Math.PI) / (z + f);
+    }
+    return x >= 0 ? r : 2 - r;
+  }
+  function berBpskQpsk(ebn0Db) { return 0.5 * erfc(Math.sqrt(Math.pow(10, ebn0Db / 10))); }
+  function requiredEbn0Db(ber) {
+    let lo = -5, hi = 30;
+    for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (berBpskQpsk(mid) > ber) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  function linkBudget(p) {
+    let d = p.distance_km;
+    if (d === undefined || d === null) {
+      if (p.alt_km == null || p.elev_deg == null) throw new Error("give distance_km, or alt_km and elev_deg");
+      d = slantRangeKm(p.alt_km, p.elev_deg);
+    }
+    if (!(p.tx_power_w > 0 && p.freq_hz > 0 && p.data_rate_bps > 0 && p.system_temp_k > 0 && d > 0))
+      throw new Error("power, frequency, data rate, system temperature and distance must be positive");
+    const txl = p.tx_loss_db || 0, other = p.other_losses_db || 0, impl = p.implementation_loss_db || 0;
+    const pdbw = 10 * log10(p.tx_power_w), eirp = pdbw + p.tx_gain_dbi - txl, path = fsplDb(d, p.freq_hz);
+    const prx = eirp - path - other + p.rx_gain_dbi, gt = p.rx_gain_dbi - 10 * log10(p.system_temp_k);
+    const cn0 = prx - KDBW - 10 * log10(p.system_temp_k), ebn0 = cn0 - 10 * log10(p.data_rate_bps);
+    const out = { distance_km: d, tx_power_dbw: pdbw, eirp_dbw: eirp, fspl_db: path, other_losses_db: other, rx_power_dbw: prx,
+      g_over_t_dbk: gt, c_over_n0_dbhz: cn0, ebn0_db: ebn0, required_ebn0_db: p.required_ebn0_db,
+      implementation_loss_db: impl, margin_db: ebn0 - p.required_ebn0_db - impl };
+    if (p.bandwidth_hz) out.c_over_n_db = cn0 - 10 * log10(p.bandwidth_hz);
+    return out;
+  }
+  const api = { KDBW, fsplDb, slantRangeKm, dishGainDbi, systemNoiseTempK, berBpskQpsk, requiredEbn0Db, linkBudget };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LB = api;
+})(typeof window !== "undefined" ? window : this);
+</script>
+<script>
+const EX = {"required_ebn0_db": 9.587858346847607, "target_ber": 1e-05, "cases": [{"name": "UHF telemetry, small satellite", "note": "437 MHz, 9.6 kbit/s, handheld-class Yagi on the ground", "receiver": "14 dBi Yagi", "antenna_temp_k": 300.0, "lna_noise_figure_db": 1.0, "inputs": {"tx_power_w": 1.0, "tx_gain_dbi": 2.0, "tx_loss_db": 0.5, "freq_hz": 437000000.0, "alt_km": 500, "elev_deg": 10, "other_losses_db": 3.5, "rx_gain_dbi": 14.0, "system_temp_k": 375.0883694203085, "data_rate_bps": 9600, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 1.0}, "result": {"distance_km": 1695.0911959373275, "tx_power_dbw": 0.0, "eirp_dbw": 1.5, "fspl_db": 149.84127332566598, "other_losses_db": 3.5, "rx_power_dbw": -137.84127332566598, "g_over_t_dbk": -11.741335979420008, "c_over_n0_dbhz": 65.01655786813168, "ebn0_db": 25.193845537736003, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 1.0, "margin_db": 14.605987190888396}}, {"name": "S-band downlink, 3 m dish", "note": "2.2 GHz, 1 Mbit/s", "receiver": "3 m dish, efficiency 0.55", "antenna_temp_k": 150.0, "lna_noise_figure_db": 0.8, "inputs": {"tx_power_w": 2.0, "tx_gain_dbi": 6.0, "tx_loss_db": 1.0, "freq_hz": 2200000000.0, "alt_km": 550, "elev_deg": 10, "other_losses_db": 2.0, "rx_gain_dbi": 34.20108900110394, "system_temp_k": 208.65668603904976, "data_rate_bps": 1000000.0, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 2.0}, "result": {"distance_km": 1815.6521693683762, "tx_power_dbw": 3.010299956639812, "eirp_dbw": 8.010299956639813, "fspl_db": 164.47688989611856, "other_losses_db": 2.0, "rx_power_dbw": -124.26550093837481, "g_over_t_dbk": 11.00676594631598, "c_over_n0_dbhz": 81.1393431800549, "ebn0_db": 21.139343180054894, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 2.0, "margin_db": 9.551484833207287}}, {"name": "X-band downlink, 3.7 m dish", "note": "8.2 GHz, 10 Mbit/s", "receiver": "3.7 m dish, efficiency 0.55", "antenna_temp_k": 100.0, "lna_noise_figure_db": 0.7, "inputs": {"tx_power_w": 5.0, "tx_gain_dbi": 12.0, "tx_loss_db": 1.0, "freq_hz": 8200000000.0, "alt_km": 500, "elev_deg": 10, "other_losses_db": 3.0, "rx_gain_dbi": 47.4505218192808, "system_temp_k": 150.72029093246357, "data_rate_bps": 10000000.0, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 2.0}, "result": {"distance_km": 1695.0911959373275, "tx_power_dbw": 6.989700043360188, "eirp_dbw": 17.989700043360187, "fspl_db": 175.30792163393187, "other_losses_db": 3.0, "rx_power_dbw": -112.86769977129089, "g_over_t_dbk": 25.66880458168227, "c_over_n0_dbhz": 93.94975016432825, "ebn0_db": 23.94975016432825, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 2.0, "margin_db": 12.361891817480643}}]};
+const $ = id => document.getElementById(id);
+EX.cases.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = c.name; $("ex").appendChild(o); });
+function load(i) {
+  const c = EX.cases[i], p = c.inputs;
+  $("f").value = p.freq_hz / 1e6; $("p").value = p.tx_power_w; $("gt").value = p.tx_gain_dbi; $("lt").value = p.tx_loss_db;
+  $("alt").value = p.alt_km; $("el").value = p.elev_deg; $("dist").value = ""; $("ol").value = p.other_losses_db;
+  $("rxm").value = "gain"; $("rg").value = +p.rx_gain_dbi.toFixed(2); $("ta").value = c.antenna_temp_k; $("nf").value = c.lna_noise_figure_db;
+  $("rb").value = p.data_rate_bps; $("rq").value = "ber"; $("ber").value = EX.target_ber; $("req").value = +p.required_ebn0_db.toFixed(2);
+  $("il").value = p.implementation_loss_db; calc();
+}
+const n = id => parseFloat($(id).value);
+function calc() {
+  $("err").textContent = "";
+  try {
+    const f = n("f") * 1e6;
+    const rg = $("rxm").value === "dish" ? LB.dishGainDbi(n("dd"), f, n("de")) : n("rg");
+    const req = $("rq").value === "ber" ? LB.requiredEbn0Db(n("ber")) : n("req");
+    const p = { tx_power_w: n("p"), tx_gain_dbi: n("gt"), tx_loss_db: n("lt") || 0, freq_hz: f, other_losses_db: n("ol") || 0,
+      rx_gain_dbi: rg, system_temp_k: LB.systemNoiseTempK(n("ta"), n("nf")), data_rate_bps: n("rb"), required_ebn0_db: req,
+      implementation_loss_db: n("il") || 0 };
+    if ($("dist").value !== "") p.distance_km = n("dist"); else { p.alt_km = n("alt"); p.elev_deg = n("el"); }
+    const b = LB.linkBudget(p);
+    if (Object.values(b).some(v => typeof v === "number" && !isFinite(v))) throw new Error("check the inputs");
+    const rows = [["Distance", b.distance_km.toFixed(1) + " km"], ["Free-space path loss", b.fspl_db.toFixed(2) + " dB"],
+      ["EIRP", b.eirp_dbw.toFixed(2) + " dBW"], ["Other losses", b.other_losses_db.toFixed(2) + " dB"],
+      ["Receive gain", rg.toFixed(2) + " dBi"], ["System noise temperature", p.system_temp_k.toFixed(1) + " K"],
+      ["G/T", b.g_over_t_dbk.toFixed(2) + " dB/K"], ["Received power", b.rx_power_dbw.toFixed(2) + " dBW"],
+      ["C/N0", b.c_over_n0_dbhz.toFixed(2) + " dB-Hz"], ["Eb/N0", b.ebn0_db.toFixed(2) + " dB"],
+      ["Required Eb/N0", req.toFixed(2) + " dB"], ["Implementation loss", b.implementation_loss_db.toFixed(2) + " dB"],
+      ["Margin", '<span class="' + (b.margin_db >= 0 ? "good" : "bad") + '">' + b.margin_db.toFixed(2) + " dB</span>"]];
+    $("out").innerHTML = rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("");
+  } catch (e) { $("out").innerHTML = ""; $("err").textContent = e.message; }
+}
+document.querySelectorAll("input,select").forEach(e => { if (e.id !== "ex") e.addEventListener("input", calc); });
+$("ex").addEventListener("change", e => load(e.target.value)); load(0);
+</script></body></html>

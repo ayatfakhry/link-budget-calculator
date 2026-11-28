@@ -1,0 +1,17 @@
+{
+ "fspl_max_diff_db": 0.007783221883414626,
+ "dish_gain_max_diff_db": 0.0065833953241352106,
+ "boltzmann_diff_db": 0.0008328267823287661,
+ "ebn0_ber_1e-5_db": 9.587858346847607,
+ "ebn0_ber_1e-6_db": 10.529831699571446,
+ "ber_roundtrip_1e-5": 1.0000000000000003e-05,
+ "ebn0_route_max_diff_db": 5.3290705182007514e-14,
+ "criteria": {
+  "fspl": true,
+  "dish": true,
+  "boltzmann": true,
+  "ber": true,
+  "route": true
+ },
+ "criteria_met": true
+}

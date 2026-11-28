@@ -1,0 +1,11 @@
+{
+ "n_samples": 457,
+ "max_rel_diff": 0.006873322821769033,
+ "median_rel_diff": 0.0009042120372059708,
+ "by_station": {
+  "Cairo": 274,
+  "Quito": 183,
+  "Tromso": 0
+ },
+ "criteria_met": true
+}

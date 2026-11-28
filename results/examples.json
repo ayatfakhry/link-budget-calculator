@@ -1,0 +1,111 @@
+{
+ "required_ebn0_db": 9.587858346847607,
+ "target_ber": 1e-05,
+ "cases": [
+  {
+   "name": "UHF telemetry, small satellite",
+   "note": "437 MHz, 9.6 kbit/s, handheld-class Yagi on the ground",
+   "receiver": "14 dBi Yagi",
+   "antenna_temp_k": 300.0,
+   "lna_noise_figure_db": 1.0,
+   "inputs": {
+    "tx_power_w": 1.0,
+    "tx_gain_dbi": 2.0,
+    "tx_loss_db": 0.5,
+    "freq_hz": 437000000.0,
+    "alt_km": 500,
+    "elev_deg": 10,
+    "other_losses_db": 3.5,
+    "rx_gain_dbi": 14.0,
+    "system_temp_k": 375.0883694203085,
+    "data_rate_bps": 9600,
+    "required_ebn0_db": 9.587858346847607,
+    "implementation_loss_db": 1.0
+   },
+   "result": {
+    "distance_km": 1695.0911959373275,
+    "tx_power_dbw": 0.0,
+    "eirp_dbw": 1.5,
+    "fspl_db": 149.84127332566598,
+    "other_losses_db": 3.5,
+    "rx_power_dbw": -137.84127332566598,
+    "g_over_t_dbk": -11.741335979420008,
+    "c_over_n0_dbhz": 65.01655786813168,
+    "ebn0_db": 25.193845537736003,
+    "required_ebn0_db": 9.587858346847607,
+    "implementation_loss_db": 1.0,
+    "margin_db": 14.605987190888396
+   }
+  },
+  {
+   "name": "S-band downlink, 3 m dish",
+   "note": "2.2 GHz, 1 Mbit/s",
+   "receiver": "3 m dish, efficiency 0.55",
+   "antenna_temp_k": 150.0,
+   "lna_noise_figure_db": 0.8,
+   "inputs": {
+    "tx_power_w": 2.0,
+    "tx_gain_dbi": 6.0,
+    "tx_loss_db": 1.0,
+    "freq_hz": 2200000000.0,
+    "alt_km": 550,
+    "elev_deg": 10,
+    "other_losses_db": 2.0,
+    "rx_gain_dbi": 34.20108900110394,
+    "system_temp_k": 208.65668603904976,
+    "data_rate_bps": 1000000.0,
+    "required_ebn0_db": 9.587858346847607,
+    "implementation_loss_db": 2.0
+   },
+   "result": {
+    "distance_km": 1815.6521693683762,
+    "tx_power_dbw": 3.010299956639812,
+    "eirp_dbw": 8.010299956639813,
+    "fspl_db": 164.47688989611856,
+    "other_losses_db": 2.0,
+    "rx_power_dbw": -124.26550093837481,
+    "g_over_t_dbk": 11.00676594631598,
+    "c_over_n0_dbhz": 81.1393431800549,
+    "ebn0_db": 21.139343180054894,
+    "required_ebn0_db": 9.587858346847607,
+    "implementation_loss_db": 2.0,
+    "margin_db": 9.551484833207287
+   }
+  },
+  {
+   "name": "X-band downlink, 3.7 m dish",
+   "note": "8.2 GHz, 10 Mbit/s",
+   "receiver": "3.7 m dish, efficiency 0.55",
+   "antenna_temp_k": 100.0,
+   "lna_noise_figure_db": 0.7,
+   "inputs": {
+    "tx_power_w": 5.0,
+    "tx_gain_dbi": 12.0,
+    "tx_loss_db": 1.0,
+    "freq_hz": 8200000000.0,
+    "alt_km": 500,
+    "elev_deg": 10,
+    "other_losses_db": 3.0,
+    "rx_gain_dbi": 47.4505218192808,
+    "system_temp_k": 150.72029093246357,
+    "data_rate_bps": 10000000.0,
+    "required_ebn0_db": 9.587858346847607,
+    "implementation_loss_db": 2.0
+   },
+   "result": {
+    "distance_km": 1695.0911959373275,
+    "tx_power_dbw": 6.989700043360188,
+    "eirp_dbw": 17.989700043360187,
+    "fspl_db": 175.30792163393187,
+    "other_losses_db": 3.0,
+    "rx_power_dbw": -112.86769977129089,
+    "g_over_t_dbk": 25.66880458168227,
+    "c_over_n0_dbhz": 93.94975016432825,
+    "ebn0_db": 23.94975016432825,
+    "required_ebn0_db": 9.587858346847607,
+    "implementation_loss_db": 2.0,
+    "margin_db": 12.361891817480643
+   }
+  }
+ ]
+}
