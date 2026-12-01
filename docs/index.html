@@ -1,57 +1,109 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Link budget calculator</title>
-<style>
-body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b2430;background:#f4f7fb}
-.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
-header{background:#12304f;color:#fff;padding:24px 0}header h1{margin:0 0 6px;font-size:1.6rem}header p{margin:0;color:#d3e0ef}
-.banner{background:#fff4e5;border-left:4px solid #d95f02;padding:10px 14px;margin:16px 0;border-radius:6px}
-.card{background:#fff;border:1px solid #dbe3ee;border-radius:10px;padding:14px 16px;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-label{display:flex;flex-direction:column;font-size:.82rem;color:#5a6677;gap:3px}
-input,select{font:inherit;padding:6px 8px;border:1px solid #dbe3ee;border-radius:6px;background:#fff}
-table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #dbe3ee;padding:5px 10px;text-align:right}
-th{background:#eef3fa}th:first-child,td:first-child{text-align:left}
-.good{color:#1a7f4b;font-weight:600}.bad{color:#b42318;font-weight:600}
-code{background:#eef3fa;padding:1px 5px;border-radius:4px}.src{font-size:.8rem;color:#5a6677}
-h2{font-size:1.2rem;margin:18px 0 6px}
-</style></head><body>
-<header><div class="wrap"><h1>Link budget calculator</h1>
-<p>Free-space satellite-to-ground link: path loss, EIRP, G/T, C/N0, Eb/N0 and margin. Version 0.1.0.</p></div></header>
-<div class="wrap">
-<div class="banner">Free-space budget only. Atmosphere, rain, pointing, polarisation and implementation losses are numbers you enter.
-Not checked against a measured link.</div>
-<h2>Inputs</h2>
-<div class="card">
-<label>Example <select id="ex"></select></label>
-<div class="grid" style="margin-top:10px">
-<label>Frequency (MHz)<input id="f" type="number" step="any"></label>
-<label>Transmit power (W)<input id="p" type="number" step="any"></label>
-<label>Transmit antenna gain (dBi)<input id="gt" type="number" step="any"></label>
-<label>Transmit-side loss (dB)<input id="lt" type="number" step="any"></label>
-<label>Altitude (km)<input id="alt" type="number" step="any"></label>
-<label>Elevation (deg)<input id="el" type="number" step="any"></label>
-<label>Distance override (km, empty = from altitude)<input id="dist" type="number" step="any"></label>
-<label>Other losses (dB): atmosphere, pointing, polarisation<input id="ol" type="number" step="any"></label>
-<label>Receive antenna<select id="rxm"><option value="gain">gain in dBi</option><option value="dish">dish diameter</option></select></label>
-<label>Receive gain (dBi)<input id="rg" type="number" step="any"></label>
-<label>Dish diameter (m)<input id="dd" type="number" step="any"></label>
-<label>Dish efficiency<input id="de" type="number" step="any" value="0.55"></label>
-<label>Antenna temperature (K)<input id="ta" type="number" step="any"></label>
-<label>LNA noise figure (dB)<input id="nf" type="number" step="any"></label>
-<label>Data rate (bit/s)<input id="rb" type="number" step="any"></label>
-<label>Required Eb/N0<select id="rq"><option value="ber">uncoded BPSK/QPSK at BER</option><option value="manual">my value (dB)</option></select></label>
-<label>Target BER<input id="ber" type="number" step="any" value="1e-5"></label>
-<label>Required Eb/N0 (dB)<input id="req" type="number" step="any"></label>
-<label>Implementation loss (dB)<input id="il" type="number" step="any"></label>
-</div></div>
-<h2>Budget</h2>
-<div class="card"><table id="out"></table><div id="err" class="bad"></div></div>
-<h2>Checks</h2>
-<div class="card"><p><b>Formulas</b> against independent forms: path loss within 0.0078 dB, dish gain within 0.007 dB, uncoded BPSK/QPSK Eb/N0 9.59 dB at BER 1e-5 and 10.53 dB at 1e-6. Criteria met. These show the code implements the formulas, not that the formulas describe a real link.<br><span class='src'>Source: <code>results/validation_formulas.json</code>.</span></p><p><b>Slant range against Skyfield</b>: 457 ISS samples at 5 degrees elevation or more, largest difference 0.69 percent, median 0.09 percent. Criterion (1 percent) met.<br><span class='src'>Source: <code>results/validation_range.json</code>.</span></p></div>
-<h2>Limits</h2>
-<div class="card"><ul><li>Free-space budget only. Real links also lose power to the atmosphere and rain, which grow with frequency and with lower elevation; enter your own values.</li><li>Not checked against a measured link, a mission link budget or a vendor tool.</li><li>Spherical Earth: slant range is within about 1 percent of the WGS84 value for the ISS passes tested.</li><li>Noise: no feed-line loss before the LNA, no sky or Sun noise model. Put them in the antenna temperature.</li><li>Modulation: only uncoded BPSK/QPSK has a built-in BER curve. No coding gain, fading margin or Doppler.</li><li>The three examples use made-up but typical values and are not the parameters of any real mission.</li><li>Not peer reviewed.</li></ul><div class="src">Source: <code>README.md</code>.</div></div>
-</div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link budget calculator: satellite to ground, with ITU-R atmosphere and real passes</title>
+<meta name="description" content="Satellite-to-ground link budget in the browser: free-space loss, ITU-R atmospheric losses for three sites, margin over real passes.">
+<meta property="og:title" content="Link budget calculator"><meta property="og:type" content="website"><meta property="og:url" content="https://ayatfakhry.github.io/link-budget-calculator/">
+<meta property="og:description" content="Satellite-to-ground link budget with ITU-R atmospheric losses and margin over real passes. Open source.">
+<style>:root{--paper:#f6f7f8;--white:#fff;--ink:#172026;--ink-2:#4a5560;--ink-3:#6b7680;--line:#dce1e6;--blue:#2563a8;--green:#1f7a52;--red:#b4232f;--amber:#b86e10;
+--sans:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--blue)}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}.measure{max-width:70ch}
+.top{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:52px}.brand{font-weight:700;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:20px}.top nav a{color:var(--ink-2);text-decoration:none;font-size:.9rem}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.15;margin:0 0 .5em}h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:750;max-width:20ch}h2{font-size:clamp(1.4rem,2.6vw,1.8rem)}h3{font-size:1.05rem}
+p{margin:0 0 1em}.lede{font-size:1.1rem;color:var(--ink-2)}.small{font-size:.86rem;color:var(--ink-3)}
+.src{font-size:.76rem;color:var(--ink-3);margin-top:6px}.src code{background:#e7ebef;padding:0 4px;border-radius:3px;font-size:.74rem}
+header.hero{padding:48px 0 8px}section{padding:44px 0;border-top:1px solid var(--line)}section.first{border-top:0;padding-top:8px}
+.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px}
+fieldset{border:0;margin:0 0 14px;padding:0}legend{font-weight:650;font-size:.92rem;margin-bottom:6px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--ink-2)}
+input,select{font:inherit;font-size:.92rem;padding:6px 8px;border:1px solid #c9d1d9;border-radius:6px;background:var(--white);color:var(--ink);min-width:0}
+.margin{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.margin b{font-size:2.4rem;letter-spacing:-.03em}.margin span{color:var(--ink-2)}
+.ok{color:var(--green)}.no{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}thead th{font-size:.8rem;color:var(--ink-2);font-weight:600}tr.total td{font-weight:650;border-top:2px solid var(--ink)}
+.chart{position:relative;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:12px 12px 6px}.chart svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink-3);font:11.5px var(--sans)}svg .grid{stroke:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.84rem;color:var(--ink-2);margin:6px 2px 0}.legend i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:6px;padding:12px 14px;font-size:.9rem}
+.card.warn{border-left-color:var(--amber)}.card b.v{display:block;margin-bottom:4px}
+.seg{display:inline-flex;border:1px solid #c9d1d9;border-radius:6px;overflow:hidden;background:var(--white)}.seg button{border:0;border-right:1px solid #c9d1d9;background:transparent;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;color:var(--ink-2)}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.table{border:1px solid var(--line);border-radius:8px;overflow:auto;background:var(--white)}
+ul.limits{padding-left:18px;color:var(--ink-2)}ul.limits li{margin-bottom:8px}
+footer{padding:32px 0 50px;border-top:1px solid var(--line);font-size:.86rem;color:var(--ink-2)}
+.err{color:var(--red);font-size:.9rem;min-height:1.2em}
+@media (max-width:900px){.calc,.two,.cards{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.fields{grid-template-columns:1fr}.top nav a:not(.repo){display:none}}
+</style></head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="#top">Link budget calculator</a>
+<nav aria-label="Sections"><a href="#calc">Calculator</a><a href="#elev">Elevation</a><a href="#passes">Passes</a><a href="#checks">Checks</a><a href="#limits">Limits</a><a class="repo" href="https://github.com/ayatfakhry/link-budget-calculator">Code</a></nav></div></header>
+<main id="top">
+<header class="hero"><div class="wrap">
+  <h1>Will the downlink close?</h1>
+  <p class="lede measure">A satellite-to-ground radio link budget: how much signal survives the distance, the atmosphere and the
+    receiver's own noise, and how much margin is left over the rate you need. Change any number below; the budget updates as you type.</p>
+</div></header>
+
+<section class="first" id="calc"><div class="wrap"><div class="calc">
+  <div class="panel">
+    <label style="margin-bottom:12px">Start from an example <select id="ex"></select></label>
+    <fieldset><legend>Transmitter (satellite)</legend><div class="fields">
+      <label>Frequency (MHz)<input id="f" type="number" step="any"></label><label>Transmit power (W)<input id="p" type="number" step="any"></label>
+      <label>Antenna gain (dBi)<input id="gt" type="number" step="any"></label><label>Cable and transmit losses (dB)<input id="lt" type="number" step="any"></label></div></fieldset>
+    <fieldset><legend>Geometry</legend><div class="fields">
+      <label>Orbit altitude (km)<input id="alt" type="number" step="any"></label><label>Elevation at the station (deg)<input id="el" type="number" step="any"></label>
+      <label>Or a fixed distance (km)<input id="dist" type="number" step="any" placeholder="from altitude and elevation"></label><label>Other losses you know (dB)<input id="ol" type="number" step="any"></label></div></fieldset>
+    <fieldset><legend>Atmosphere, ITU-R models (precomputed)</legend><div class="fields">
+      <label>Site<select id="site"><option value="">None: free space only</option></select></label>
+      <label>Band table<select id="band"></select></label>
+      <label>Loss exceeded<select id="pp"></select></label>
+      <label>What it adds<input id="atm" readonly></label></div></fieldset>
+    <fieldset><legend>Receiver (ground station)</legend><div class="fields">
+      <label>Antenna<select id="rxm"><option value="gain">gain in dBi</option><option value="dish">dish diameter</option></select></label>
+      <label>Gain (dBi)<input id="rg" type="number" step="any"></label><label>Dish diameter (m)<input id="dd" type="number" step="any"></label>
+      <label>Dish efficiency<input id="de" type="number" step="any" value="0.55"></label><label>Antenna temperature (K)<input id="ta" type="number" step="any"></label>
+      <label>LNA noise figure (dB)<input id="nf" type="number" step="any"></label></div></fieldset>
+    <fieldset><legend>Data</legend><div class="fields">
+      <label>Data rate (bit/s)<input id="rb" type="number" step="any"></label>
+      <label>Required Eb/N0<select id="rq"><option value="ber">uncoded BPSK/QPSK at a target BER</option><option value="manual">my modem's value (dB)</option></select></label>
+      <label>Target BER<input id="ber" type="number" step="any" value="1e-5"></label><label>Required Eb/N0 (dB)<input id="req" type="number" step="any"></label>
+      <label>Implementation loss (dB)<input id="il" type="number" step="any"></label></div></fieldset>
+  </div>
+  <div>
+    <div class="panel"><div class="margin"><b id="mval"></b><span id="mtext"></span></div><table id="out"></table><p class="err" id="err" role="alert"></p></div>
+    <div class="chart" id="ladder" style="margin-top:14px"></div>
+  </div>
+</div></div></section>
+
+<section id="elev"><div class="wrap">
+  <h2>Margin across the pass</h2>
+  <p class="measure">The same link from the horizon to overhead. Low elevations are hardest: the path is longest and runs through the most
+    atmosphere. With a site selected, the second line includes its ITU-R losses and the extra sky noise they bring.</p>
+  <div class="chart" id="elchart"></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Free space</span><span><i style="background:var(--amber)"></i>With the selected ITU-R losses</span><span><i style="background:var(--red)"></i>0 dB: the link stops closing</span></div>
+</div></section>
+
+<section id="passes"><div class="wrap">
+  <h2>Three days of real passes over Cairo</h2>
+  <p class="measure" id="pass-text"></p>
+  <div class="seg" role="group" aria-label="Link" id="pass-link"></div>
+  <div class="two" style="margin-top:14px"><div class="chart" id="pass-chart"></div><div class="table"><table id="pass-table"></table></div></div>
+  <div id="pass-src"></div>
+</div></section>
+
+<section id="checks"><div class="wrap"><h2>How it was checked</h2><div class="cards" id="cards"></div><div id="check-src"></div></div></section>
+<section id="limits"><div class="wrap"><h2>Limits</h2><ul class="limits measure" id="limits-list"></ul></div></section>
+</main>
+<footer><div class="wrap"><p>Link budget calculator 0.2.0. Textbook formulas in Python and JavaScript; atmospheric losses from the ITU-R
+recommendations through the open itur package; orbit and geometry from Skyfield and SGP4. Not checked against a measured link.</p>
+<p>Code and every result file: <a href="https://github.com/ayatfakhry/link-budget-calculator">https://github.com/ayatfakhry/link-budget-calculator</a>. Numbers on this page come from the result files when it is built.</p></div></footer>
 <script>// Link budget arithmetic: the same formulas as src/linkbudget/core.py. Units: dBW, dBi, dB, K, Hz, km.
 (function (root) {
   const C = 299792458.0, KJ = 1.380649e-23, KDBW = 10 * Math.log10(KJ), RE = 6378.137, T0 = 290.0;
@@ -104,42 +156,188 @@ Not checked against a measured link.</div>
   const api = { KDBW, fsplDb, slantRangeKm, dishGainDbi, systemNoiseTempK, berBpskQpsk, requiredEbn0Db, linkBudget };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LB = api;
 })(typeof window !== "undefined" ? window : this);
+</script><script>// Linear interpolation of the ITU-R loss tables in elevation, as numpy.interp does in src/linkbudget/passes.py.
+(function (root) {
+  function interp(x, xs, ys) {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+    let i = 1;
+    while (xs[i] < x) i++;
+    const t = (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+    return ys[i - 1] + t * (ys[i] - ys[i - 1]);
+  }
+  const api = { interp };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ATM = api;
+})(typeof window !== "undefined" ? window : this);
 </script>
-<script>
-const EX = {"required_ebn0_db": 9.587858346847607, "target_ber": 1e-05, "cases": [{"name": "UHF telemetry, small satellite", "note": "437 MHz, 9.6 kbit/s, handheld-class Yagi on the ground", "receiver": "14 dBi Yagi", "antenna_temp_k": 300.0, "lna_noise_figure_db": 1.0, "inputs": {"tx_power_w": 1.0, "tx_gain_dbi": 2.0, "tx_loss_db": 0.5, "freq_hz": 437000000.0, "alt_km": 500, "elev_deg": 10, "other_losses_db": 3.5, "rx_gain_dbi": 14.0, "system_temp_k": 375.0883694203085, "data_rate_bps": 9600, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 1.0}, "result": {"distance_km": 1695.0911959373275, "tx_power_dbw": 0.0, "eirp_dbw": 1.5, "fspl_db": 149.84127332566598, "other_losses_db": 3.5, "rx_power_dbw": -137.84127332566598, "g_over_t_dbk": -11.741335979420008, "c_over_n0_dbhz": 65.01655786813168, "ebn0_db": 25.193845537736003, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 1.0, "margin_db": 14.605987190888396}}, {"name": "S-band downlink, 3 m dish", "note": "2.2 GHz, 1 Mbit/s", "receiver": "3 m dish, efficiency 0.55", "antenna_temp_k": 150.0, "lna_noise_figure_db": 0.8, "inputs": {"tx_power_w": 2.0, "tx_gain_dbi": 6.0, "tx_loss_db": 1.0, "freq_hz": 2200000000.0, "alt_km": 550, "elev_deg": 10, "other_losses_db": 2.0, "rx_gain_dbi": 34.20108900110394, "system_temp_k": 208.65668603904976, "data_rate_bps": 1000000.0, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 2.0}, "result": {"distance_km": 1815.6521693683762, "tx_power_dbw": 3.010299956639812, "eirp_dbw": 8.010299956639813, "fspl_db": 164.47688989611856, "other_losses_db": 2.0, "rx_power_dbw": -124.26550093837481, "g_over_t_dbk": 11.00676594631598, "c_over_n0_dbhz": 81.1393431800549, "ebn0_db": 21.139343180054894, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 2.0, "margin_db": 9.551484833207287}}, {"name": "X-band downlink, 3.7 m dish", "note": "8.2 GHz, 10 Mbit/s", "receiver": "3.7 m dish, efficiency 0.55", "antenna_temp_k": 100.0, "lna_noise_figure_db": 0.7, "inputs": {"tx_power_w": 5.0, "tx_gain_dbi": 12.0, "tx_loss_db": 1.0, "freq_hz": 8200000000.0, "alt_km": 500, "elev_deg": 10, "other_losses_db": 3.0, "rx_gain_dbi": 47.4505218192808, "system_temp_k": 150.72029093246357, "data_rate_bps": 10000000.0, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 2.0}, "result": {"distance_km": 1695.0911959373275, "tx_power_dbw": 6.989700043360188, "eirp_dbw": 17.989700043360187, "fspl_db": 175.30792163393187, "other_losses_db": 3.0, "rx_power_dbw": -112.86769977129089, "g_over_t_dbk": 25.66880458168227, "c_over_n0_dbhz": 93.94975016432825, "ebn0_db": 23.94975016432825, "required_ebn0_db": 9.587858346847607, "implementation_loss_db": 2.0, "margin_db": 12.361891817480643}}]};
-const $ = id => document.getElementById(id);
-EX.cases.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = c.name; $("ex").appendChild(o); });
-function load(i) {
-  const c = EX.cases[i], p = c.inputs;
-  $("f").value = p.freq_hz / 1e6; $("p").value = p.tx_power_w; $("gt").value = p.tx_gain_dbi; $("lt").value = p.tx_loss_db;
-  $("alt").value = p.alt_km; $("el").value = p.elev_deg; $("dist").value = ""; $("ol").value = p.other_losses_db;
-  $("rxm").value = "gain"; $("rg").value = +p.rx_gain_dbi.toFixed(2); $("ta").value = c.antenna_temp_k; $("nf").value = c.lna_noise_figure_db;
-  $("rb").value = p.data_rate_bps; $("rq").value = "ber"; $("ber").value = EX.target_ber; $("req").value = +p.required_ebn0_db.toFixed(2);
-  $("il").value = p.implementation_loss_db; calc();
-}
-const n = id => parseFloat($(id).value);
-function calc() {
-  $("err").textContent = "";
-  try {
-    const f = n("f") * 1e6;
-    const rg = $("rxm").value === "dish" ? LB.dishGainDbi(n("dd"), f, n("de")) : n("rg");
-    const req = $("rq").value === "ber" ? LB.requiredEbn0Db(n("ber")) : n("req");
-    const p = { tx_power_w: n("p"), tx_gain_dbi: n("gt"), tx_loss_db: n("lt") || 0, freq_hz: f, other_losses_db: n("ol") || 0,
-      rx_gain_dbi: rg, system_temp_k: LB.systemNoiseTempK(n("ta"), n("nf")), data_rate_bps: n("rb"), required_ebn0_db: req,
+<script>window.DATA = {"version":"0.2.0","examples":{"value":{"required_ebn0_db":9.587858346847607,"target_ber":1e-05,"cases":[{"name":"UHF telemetry, small satellite","note":"437 MHz, 9.6 kbit/s, handheld-class Yagi on the ground","receiver":"14 dBi Yagi","antenna_temp_k":300.0,"lna_noise_figure_db":1.0,"inputs":{"tx_power_w":1.0,"tx_gain_dbi":2.0,"tx_loss_db":0.5,"freq_hz":437000000.0,"alt_km":500,"elev_deg":10,"other_losses_db":3.5,"rx_gain_dbi":14.0,"system_temp_k":375.0883694203085,"data_rate_bps":9600,"required_ebn0_db":9.587858346847607,"implementation_loss_db":1.0},"result":{"distance_km":1695.0911959373275,"tx_power_dbw":0.0,"eirp_dbw":1.5,"fspl_db":149.84127332566598,"other_losses_db":3.5,"rx_power_dbw":-137.84127332566598,"g_over_t_dbk":-11.741335979420008,"c_over_n0_dbhz":65.01655786813168,"ebn0_db":25.193845537736003,"required_ebn0_db":9.587858346847607,"implementation_loss_db":1.0,"margin_db":14.605987190888396}},{"name":"S-band downlink, 3 m dish","note":"2.2 GHz, 1 Mbit/s","receiver":"3 m dish, efficiency 0.55","antenna_temp_k":150.0,"lna_noise_figure_db":0.8,"inputs":{"tx_power_w":2.0,"tx_gain_dbi":6.0,"tx_loss_db":1.0,"freq_hz":2200000000.0,"alt_km":550,"elev_deg":10,"other_losses_db":2.0,"rx_gain_dbi":34.20108900110394,"system_temp_k":208.65668603904976,"data_rate_bps":1000000.0,"required_ebn0_db":9.587858346847607,"implementation_loss_db":2.0},"result":{"distance_km":1815.6521693683762,"tx_power_dbw":3.010299956639812,"eirp_dbw":8.010299956639813,"fspl_db":164.47688989611856,"other_losses_db":2.0,"rx_power_dbw":-124.26550093837481,"g_over_t_dbk":11.00676594631598,"c_over_n0_dbhz":81.1393431800549,"ebn0_db":21.139343180054894,"required_ebn0_db":9.587858346847607,"implementation_loss_db":2.0,"margin_db":9.551484833207287}},{"name":"X-band downlink, 3.7 m dish","note":"8.2 GHz, 10 Mbit/s","receiver":"3.7 m dish, efficiency 0.55","antenna_temp_k":100.0,"lna_noise_figure_db":0.7,"inputs":{"tx_power_w":5.0,"tx_gain_dbi":12.0,"tx_loss_db":1.0,"freq_hz":8200000000.0,"alt_km":500,"elev_deg":10,"other_losses_db":3.0,"rx_gain_dbi":47.4505218192808,"system_temp_k":150.72029093246357,"data_rate_bps":10000000.0,"required_ebn0_db":9.587858346847607,"implementation_loss_db":2.0},"result":{"distance_km":1695.0911959373275,"tx_power_dbw":6.989700043360188,"eirp_dbw":17.989700043360187,"fspl_db":175.30792163393187,"other_losses_db":3.0,"rx_power_dbw":-112.86769977129089,"g_over_t_dbk":25.66880458168227,"c_over_n0_dbhz":93.94975016432825,"ebn0_db":23.94975016432825,"required_ebn0_db":9.587858346847607,"implementation_loss_db":2.0,"margin_db":12.361891817480643}}]},"source":"results/examples.json","path":"*"},"atmosphere":{"value":{"model":"itur 0.4.0 (ITU-R P.618, P.676, P.840 and maps)","elevation":[5.0,10.0,15.0,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,89.0],"p_keys":["1.0","0.1","0.01"],"sites":["Cairo","Quito","Tromso"],"bands":{"S 2.2 GHz":{"freq_ghz":2.2,"aperture_m":3.0,"efficiency":0.55},"X 8.2 GHz":{"freq_ghz":8.2,"aperture_m":3.7,"efficiency":0.55}},"tables":{"Cairo|S 2.2 GHz|1.0":{"total":[0.4157,0.2086,0.14,0.1059,0.0857,0.0724,0.0632,0.0564,0.0512,0.0473,0.0442,0.0418,0.04,0.0385,0.0375,0.0368,0.0364,0.0362],"noise":[25.105,12.898,8.721,6.625,5.374,4.549,3.97,3.545,3.225,2.978,2.786,2.636,2.519,2.43,2.364,2.319,2.293,2.284],"gases":[0.403,0.2023,0.1357,0.1027,0.0831,0.0702,0.0612,0.0546,0.0497,0.0458,0.0429,0.0406,0.0388,0.0374,0.0364,0.0357,0.0353,0.0351],"clouds":[0.0122,0.0061,0.0041,0.0031,0.0025,0.0021,0.0019,0.0017,0.0015,0.0014,0.0013,0.0012,0.0012,0.0011,0.0011,0.0011,0.0011,0.0011],"rain":[0.0006,0.0002,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"scint":0.0,"scint_included":false},"Cairo|S 2.2 GHz|0.1":{"total":[0.4209,0.2114,0.1417,0.1071,0.0864,0.0731,0.0637,0.0569,0.0517,0.0477,0.0446,0.0422,0.0403,0.0389,0.0379,0.0371,0.0367,0.0366],"noise":[25.402,13.064,8.83,6.697,5.419,4.588,4.004,3.576,3.253,3.005,2.811,2.66,2.543,2.453,2.387,2.342,2.315,2.307],"gases":[0.403,0.2023,0.1357,0.1027,0.0831,0.0702,0.0612,0.0546,0.0497,0.0458,0.0429,0.0406,0.0388,0.0374,0.0364,0.0357,0.0353,0.0351],"clouds":[0.0122,0.0061,0.0041,0.0031,0.0025,0.0021,0.0019,0.0017,0.0015,0.0014,0.0013,0.0012,0.0012,0.0011,0.0011,0.0011,0.0011,0.0011],"rain":[0.0057,0.003,0.0019,0.0013,0.0008,0.0007,0.0006,0.0006,0.0005,0.0005,0.0005,0.0004,0.0004,0.0004,0.0004,0.0004,0.0004,0.0004],"scint":0.0,"scint_included":false},"Cairo|S 2.2 GHz|0.01":{"total":[0.4397,0.2205,0.1479,0.1121,0.0908,0.0768,0.0671,0.0599,0.0545,0.0504,0.0472,0.0446,0.0427,0.0412,0.0401,0.0393,0.0389,0.0388],"noise":[26.48,13.611,9.211,7.005,5.689,4.823,4.214,3.768,3.431,3.172,2.97,2.812,2.69,2.596,2.527,2.48,2.452,2.443],"gases":[0.403,0.2023,0.1357,0.1027,0.0831,0.0702,0.0612,0.0546,0.0497,0.0458,0.0429,0.0406,0.0388,0.0374,0.0364,0.0357,0.0353,0.0351],"clouds":[0.0122,0.0061,0.0041,0.0031,0.0025,0.0021,0.0019,0.0017,0.0015,0.0014,0.0013,0.0012,0.0012,0.0011,0.0011,0.0011,0.0011,0.0011],"rain":[0.0245,0.0121,0.0081,0.0063,0.0052,0.0045,0.004,0.0036,0.0034,0.0031,0.003,0.0029,0.0028,0.0027,0.0026,0.0026,0.0026,0.0026],"scint":0.0,"scint_included":false},"Cairo|X 8.2 GHz|1.0":{"total":[2.4593,1.1004,0.6899,0.4976,0.388,0.3184,0.2708,0.2367,0.2115,0.1923,0.1777,0.1663,0.1576,0.151,0.1461,0.1428,0.1409,0.1402],"noise":[118.901,61.553,40.395,29.77,23.506,19.438,16.622,14.586,13.069,11.913,11.022,10.332,9.8,9.395,9.098,8.895,8.776,8.738],"gases":[0.6151,0.3087,0.2071,0.1568,0.1269,0.1072,0.0935,0.0834,0.0758,0.07,0.0654,0.0619,0.0592,0.0571,0.0555,0.0544,0.0538,0.0536],"clouds":[0.1686,0.0846,0.0568,0.043,0.0348,0.0294,0.0256,0.0229,0.0208,0.0192,0.0179,0.017,0.0162,0.0156,0.0152,0.0149,0.0148,0.0147],"rain":[0.1014,0.0446,0.0283,0.0208,0.0167,0.0141,0.0123,0.011,0.0101,0.0094,0.0088,0.0084,0.0081,0.0078,0.0076,0.0075,0.0074,0.0074],"scint":[1.8243,0.7811,0.4753,0.3348,0.2561,0.2066,0.1732,0.1495,0.1321,0.119,0.109,0.1013,0.0954,0.0909,0.0877,0.0855,0.0842,0.0838],"scint_included":true},"Cairo|X 8.2 GHz|0.1":{"total":[3.6765,1.6453,1.0283,0.7332,0.5621,0.4604,0.3913,0.342,0.3056,0.2781,0.257,0.2407,0.2282,0.2187,0.2118,0.2071,0.2043,0.2035],"noise":[157.055,86.722,57.98,42.722,33.385,27.663,23.697,20.826,18.684,17.055,15.799,14.827,14.077,13.508,13.091,12.805,12.639,12.586],"gases":[0.6151,0.3087,0.2071,0.1568,0.1269,0.1072,0.0935,0.0834,0.0758,0.07,0.0654,0.0619,0.0592,0.0571,0.0555,0.0544,0.0538,0.0536],"clouds":[0.1686,0.0846,0.0568,0.043,0.0348,0.0294,0.0256,0.0229,0.0208,0.0192,0.0179,0.017,0.0162,0.0156,0.0152,0.0149,0.0148,0.0147],"rain":[0.6672,0.3588,0.236,0.1575,0.1014,0.0868,0.0771,0.07,0.0648,0.0608,0.0578,0.0554,0.0535,0.0521,0.0511,0.0504,0.05,0.0499],"scint":[2.9451,1.2609,0.7672,0.5405,0.4134,0.3335,0.2796,0.2413,0.2132,0.1921,0.1759,0.1635,0.154,0.1468,0.1415,0.138,0.1359,0.1352],"scint_included":true},"Cairo|X 8.2 GHz|0.01":{"total":[5.4246,2.4375,1.5403,1.122,0.8849,0.7347,0.6325,0.5595,0.5056,0.4648,0.4336,0.4096,0.3911,0.3771,0.3668,0.3598,0.3558,0.3545],"noise":[196.137,118.116,82.113,62.612,50.695,42.8,37.27,33.239,30.219,27.913,26.13,24.748,23.681,22.87,22.274,21.867,21.629,21.554],"gases":[0.6151,0.3087,0.2071,0.1568,0.1269,0.1072,0.0935,0.0834,0.0758,0.07,0.0654,0.0619,0.0592,0.0571,0.0555,0.0544,0.0538,0.0536],"clouds":[0.1686,0.0846,0.0568,0.043,0.0348,0.0294,0.0256,0.0229,0.0208,0.0192,0.0179,0.017,0.0162,0.0156,0.0152,0.0149,0.0148,0.0147],"rain":[1.8268,0.9262,0.6344,0.4926,0.4095,0.3555,0.3178,0.2903,0.2696,0.2537,0.2413,0.2317,0.2242,0.2185,0.2143,0.2115,0.2098,0.2092],"scint":[4.376,1.8735,1.14,0.8031,0.6142,0.4956,0.4155,0.3586,0.3168,0.2854,0.2614,0.2429,0.2288,0.2181,0.2103,0.205,0.2019,0.2009],"scint_included":true},"Quito|S 2.2 GHz|1.0":{"total":[0.3188,0.1597,0.107,0.0809,0.0655,0.0553,0.0482,0.043,0.0391,0.0361,0.0337,0.0319,0.0305,0.0294,0.0286,0.028,0.0277,0.0276],"noise":[19.466,9.93,6.695,5.078,4.115,3.48,3.035,2.709,2.464,2.274,2.127,2.012,1.923,1.855,1.804,1.77,1.749,1.743],"gases":[0.2061,0.1034,0.0694,0.0525,0.0425,0.0359,0.0313,0.0279,0.0254,0.0234,0.0219,0.0207,0.0198,0.0191,0.0186,0.0182,0.018,0.018],"clouds":[0.1088,0.0546,0.0366,0.0277,0.0224,0.019,0.0165,0.0148,0.0134,0.0124,0.0116,0.011,0.0105,0.0101,0.0098,0.0096,0.0095,0.0095],"rain":[0.004,0.0017,0.001,0.0007,0.0005,0.0004,0.0004,0.0003,0.0003,0.0002,0.0002,0.0002,0.0002,0.0002,0.0002,0.0002,0.0002,0.0002],"scint":0.0,"scint_included":false},"Quito|S 2.2 GHz|0.1":{"total":[0.3503,0.177,0.1182,0.0882,0.0699,0.0591,0.0515,0.0459,0.0418,0.0386,0.0361,0.0341,0.0326,0.0315,0.0306,0.03,0.0297,0.0296],"noise":[21.308,10.982,7.386,5.527,4.392,3.714,3.24,2.894,2.632,2.431,2.275,2.153,2.059,1.986,1.932,1.895,1.873,1.866],"gases":[0.2061,0.1034,0.0694,0.0525,0.0425,0.0359,0.0313,0.0279,0.0254,0.0234,0.0219,0.0207,0.0198,0.0191,0.0186,0.0182,0.018,0.018],"clouds":[0.1088,0.0546,0.0366,0.0277,0.0224,0.019,0.0165,0.0148,0.0134,0.0124,0.0116,0.011,0.0105,0.0101,0.0098,0.0096,0.0095,0.0095],"rain":[0.0354,0.0189,0.0122,0.0079,0.005,0.0042,0.0036,0.0032,0.003,0.0027,0.0026,0.0025,0.0024,0.0023,0.0022,0.0022,0.0021,0.0021],"scint":0.0,"scint_included":false},"Quito|S 2.2 GHz|0.01":{"total":[0.4394,0.2194,0.1463,0.1101,0.0887,0.0746,0.0648,0.0577,0.0523,0.0482,0.045,0.0425,0.0405,0.039,0.0379,0.0371,0.0367,0.0365],"noise":[26.464,13.549,9.111,6.884,5.558,4.686,4.075,3.628,3.292,3.034,2.833,2.676,2.554,2.46,2.39,2.341,2.311,2.3],"gases":[0.2061,0.1034,0.0694,0.0525,0.0425,0.0359,0.0313,0.0279,0.0254,0.0234,0.0219,0.0207,0.0198,0.0191,0.0186,0.0182,0.018,0.018],"clouds":[0.1088,0.0546,0.0366,0.0277,0.0224,0.019,0.0165,0.0148,0.0134,0.0124,0.0116,0.011,0.0105,0.0101,0.0098,0.0096,0.0095,0.0095],"rain":[0.1246,0.0614,0.0403,0.0299,0.0237,0.0197,0.017,0.015,0.0135,0.0124,0.0115,0.0108,0.0102,0.0098,0.0095,0.0093,0.0091,0.009],"scint":0.0,"scint_included":false},"Quito|X 8.2 GHz|1.0":{"total":[3.419,1.6644,1.0969,0.8188,0.6555,0.5491,0.4753,0.4194,0.3766,0.3441,0.3191,0.2996,0.2846,0.2731,0.2646,0.2586,0.255,0.2525],"noise":[149.849,87.547,61.378,47.254,38.524,32.663,28.506,25.313,22.842,20.948,19.479,18.334,17.444,16.762,16.254,15.899,15.68,15.534],"gases":[0.363,0.1822,0.1222,0.0925,0.0749,0.0633,0.0552,0.0492,0.0447,0.0413,0.0386,0.0365,0.0349,0.0337,0.0328,0.0321,0.0318,0.0316],"clouds":[1.5019,0.7538,0.5058,0.3827,0.3097,0.2618,0.2282,0.2036,0.1851,0.1709,0.1598,0.1512,0.1444,0.1393,0.1355,0.1329,0.1314,0.1309],"rain":[0.8303,0.4636,0.322,0.2467,0.2004,0.1695,0.1477,0.1293,0.1144,0.1032,0.0946,0.088,0.0829,0.079,0.076,0.0738,0.0724,0.0705],"scint":[1.9748,0.8455,0.5145,0.3624,0.2772,0.2237,0.1875,0.1618,0.143,0.1288,0.118,0.1096,0.1033,0.0984,0.0949,0.0925,0.0911,0.0907],"scint_included":true},"Quito|X 8.2 GHz|0.1":{"total":[7.3248,4.3801,3.1088,2.2342,1.5749,1.3637,1.2183,1.0985,1.0022,0.9291,0.8728,0.8291,0.795,0.7687,0.7487,0.7341,0.7241,0.7115],"noise":[224.084,174.694,140.584,110.596,83.645,74.107,67.269,61.457,56.669,52.964,50.067,47.791,46.003,44.611,43.548,42.766,42.233,41.554],"gases":[0.363,0.1822,0.1222,0.0925,0.0749,0.0633,0.0552,0.0492,0.0447,0.0413,0.0386,0.0365,0.0349,0.0337,0.0328,0.0321,0.0318,0.0316],"clouds":[1.5019,0.7538,0.5058,0.3827,0.3097,0.2618,0.2282,0.2036,0.1851,0.1709,0.1598,0.1512,0.1444,0.1393,0.1355,0.1329,0.1314,0.1309],"rain":[4.687,3.216,2.363,1.6775,1.122,0.9875,0.8949,0.8126,0.7441,0.6922,0.6524,0.6214,0.5972,0.5784,0.5639,0.553,0.5452,0.533],"scint":[3.188,1.3649,0.8305,0.5851,0.4475,0.3611,0.3027,0.2612,0.2308,0.2079,0.1904,0.177,0.1667,0.1589,0.1532,0.1493,0.1471,0.1464],"scint_included":true},"Quito|X 8.2 GHz|0.01":{"total":[13.1994,7.6521,5.5296,4.3806,3.6597,3.1686,2.8158,2.5176,2.275,2.0892,1.945,1.8323,1.7441,1.6757,1.6238,1.5859,1.5606,1.5304],"noise":[261.836,227.78,198.02,174.707,156.598,142.421,131.203,120.983,112.131,105.015,99.277,94.655,90.956,88.035,85.785,84.129,83.011,81.674],"gases":[0.363,0.1822,0.1222,0.0925,0.0749,0.0633,0.0552,0.0492,0.0447,0.0413,0.0386,0.0365,0.0349,0.0337,0.0328,0.0321,0.0318,0.0316],"clouds":[1.5019,0.7538,0.5058,0.3827,0.3097,0.2618,0.2282,0.2036,0.1851,0.1709,0.1598,0.1512,0.1444,0.1393,0.1355,0.1329,0.1314,0.1309],"rain":[10.4285,6.4355,4.7589,3.8164,3.2129,2.7968,2.4956,2.2341,2.0186,1.8536,1.7255,1.6253,1.5467,1.4857,1.4391,1.405,1.3817,1.352],"scint":[4.7369,2.028,1.234,0.8693,0.6649,0.5365,0.4497,0.3882,0.3429,0.3089,0.283,0.263,0.2477,0.2361,0.2277,0.2219,0.2185,0.2175],"scint_included":true},"Tromso|S 2.2 GHz|1.0":{"total":[0.4432,0.2224,0.1492,0.1129,0.0914,0.0772,0.0673,0.0601,0.0546,0.0504,0.0471,0.0446,0.0426,0.0411,0.04,0.0392,0.0388,0.0386],"noise":[26.681,13.73,9.288,7.058,5.726,4.847,4.23,3.778,3.437,3.174,2.969,2.809,2.685,2.59,2.52,2.472,2.444,2.435],"gases":[0.3949,0.1982,0.133,0.1006,0.0814,0.0688,0.06,0.0536,0.0487,0.0449,0.042,0.0397,0.038,0.0366,0.0356,0.035,0.0346,0.0344],"clouds":[0.0474,0.0238,0.016,0.0121,0.0098,0.0083,0.0072,0.0064,0.0058,0.0054,0.005,0.0048,0.0046,0.0044,0.0043,0.0042,0.0041,0.0041],"rain":[0.0009,0.0004,0.0003,0.0002,0.0002,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001],"scint":0.0,"scint_included":false},"Tromso|S 2.2 GHz|0.1":{"total":[0.4491,0.2253,0.1512,0.1144,0.0926,0.0783,0.0682,0.0609,0.0554,0.0511,0.0478,0.0452,0.0432,0.0417,0.0406,0.0398,0.0393,0.0392],"noise":[27.016,13.904,9.407,7.149,5.801,4.912,4.287,3.829,3.484,3.218,3.011,2.849,2.723,2.627,2.556,2.507,2.479,2.47],"gases":[0.3949,0.1982,0.133,0.1006,0.0814,0.0688,0.06,0.0536,0.0487,0.0449,0.042,0.0397,0.038,0.0366,0.0356,0.035,0.0346,0.0344],"clouds":[0.0474,0.0238,0.016,0.0121,0.0098,0.0083,0.0072,0.0064,0.0058,0.0054,0.005,0.0048,0.0046,0.0044,0.0043,0.0042,0.0041,0.0041],"rain":[0.0067,0.0033,0.0022,0.0017,0.0014,0.0012,0.001,0.0009,0.0008,0.0008,0.0007,0.0007,0.0007,0.0007,0.0006,0.0006,0.0006,0.0006],"scint":0.0,"scint_included":false},"Tromso|S 2.2 GHz|0.01":{"total":[0.4784,0.2409,0.1621,0.1229,0.0997,0.0845,0.0738,0.0659,0.06,0.0555,0.0519,0.0492,0.047,0.0454,0.0442,0.0434,0.0429,0.0427],"noise":[28.685,14.839,10.073,7.676,6.242,5.296,4.631,4.143,3.775,3.491,3.27,3.097,2.963,2.861,2.785,2.733,2.703,2.693],"gases":[0.3949,0.1982,0.133,0.1006,0.0814,0.0688,0.06,0.0536,0.0487,0.0449,0.042,0.0397,0.038,0.0366,0.0356,0.035,0.0346,0.0344],"clouds":[0.0474,0.0238,0.016,0.0121,0.0098,0.0083,0.0072,0.0064,0.0058,0.0054,0.005,0.0048,0.0046,0.0044,0.0043,0.0042,0.0041,0.0041],"rain":[0.0361,0.0189,0.0131,0.0102,0.0085,0.0073,0.0065,0.0059,0.0055,0.0052,0.0049,0.0047,0.0045,0.0044,0.0043,0.0042,0.0042,0.0042],"scint":0.0,"scint_included":false},"Tromso|X 8.2 GHz|1.0":{"total":[2.1081,0.9916,0.6412,0.4723,0.3749,0.3122,0.269,0.2379,0.2147,0.197,0.1833,0.1727,0.1646,0.1583,0.1538,0.1506,0.1488,0.1482],"noise":[105.751,56.138,37.747,28.338,22.741,19.075,16.518,14.657,13.262,12.193,11.366,10.723,10.225,9.846,9.566,9.375,9.263,9.225],"gases":[0.5864,0.2943,0.1975,0.1494,0.1209,0.1022,0.0891,0.0795,0.0723,0.0667,0.0624,0.059,0.0564,0.0544,0.0529,0.0519,0.0513,0.0511],"clouds":[0.6543,0.3284,0.2203,0.1667,0.1349,0.1141,0.0994,0.0887,0.0806,0.0744,0.0696,0.0658,0.0629,0.0607,0.059,0.0579,0.0572,0.057],"rain":[0.2269,0.1234,0.0837,0.0622,0.0499,0.042,0.0366,0.0327,0.0298,0.0276,0.0259,0.0246,0.0236,0.0229,0.0223,0.0219,0.0217,0.0216],"scint":[1.2405,0.5311,0.3232,0.2277,0.1741,0.1405,0.1178,0.1017,0.0898,0.0809,0.0741,0.0689,0.0649,0.0618,0.0596,0.0581,0.0572,0.0569],"scint_included":true},"Tromso|X 8.2 GHz|0.1":{"total":[3.2296,1.5682,1.0316,0.7658,0.6123,0.5135,0.4454,0.3963,0.3597,0.3318,0.3103,0.2936,0.2807,0.2709,0.2637,0.2588,0.2559,0.2547],"noise":[144.271,83.348,58.142,44.454,36.16,30.667,26.808,23.984,21.858,20.227,18.961,17.975,17.211,16.628,16.2,15.906,15.734,15.665],"gases":[0.5864,0.2943,0.1975,0.1494,0.1209,0.1022,0.0891,0.0795,0.0723,0.0667,0.0624,0.059,0.0564,0.0544,0.0529,0.0519,0.0513,0.0511],"clouds":[0.6543,0.3284,0.2203,0.1667,0.1349,0.1141,0.0994,0.0887,0.0806,0.0744,0.0696,0.0658,0.0629,0.0607,0.059,0.0579,0.0572,0.057],"rain":[1.0709,0.6138,0.4305,0.328,0.268,0.229,0.202,0.1823,0.1675,0.1562,0.1475,0.1407,0.1354,0.1314,0.1285,0.1265,0.1253,0.1246],"scint":[2.0026,0.8574,0.5217,0.3675,0.2811,0.2268,0.1901,0.1641,0.145,0.1306,0.1196,0.1112,0.1047,0.0998,0.0962,0.0938,0.0924,0.0919],"scint_included":true},"Tromso|X 8.2 GHz|0.01":{"total":[5.7463,3.0815,2.1388,1.6389,1.3445,1.1522,1.018,0.9201,0.8465,0.7901,0.7463,0.7122,0.6857,0.6655,0.6507,0.6405,0.6345,0.6316],"noise":[201.767,139.735,106.944,86.441,73.218,64.083,57.463,52.505,48.703,45.743,43.419,41.592,40.165,39.072,38.263,37.707,37.381,37.223],"gases":[0.5864,0.2943,0.1975,0.1494,0.1209,0.1022,0.0891,0.0795,0.0723,0.0667,0.0624,0.059,0.0564,0.0544,0.0529,0.0519,0.0513,0.0511],"clouds":[0.6543,0.3284,0.2203,0.1667,0.1349,0.1141,0.0994,0.0887,0.0806,0.0744,0.0696,0.0658,0.0629,0.0607,0.059,0.0579,0.0572,0.057],"rain":[3.5612,2.1506,1.5595,1.219,1.0152,0.8804,0.7855,0.7157,0.663,0.6224,0.5908,0.5661,0.5469,0.5322,0.5214,0.5139,0.5096,0.5072],"scint":[2.9755,1.2739,0.7751,0.5461,0.4177,0.337,0.2825,0.2438,0.2154,0.1941,0.1777,0.1652,0.1556,0.1483,0.143,0.1394,0.1373,0.1366],"scint_included":true}}},"source":"results/atmosphere.json","path":"*"},"passes":{"value":{"site":"Cairo","start":"2026-11-28T12:00:00Z","hours":72,"p_atm":0.1,"links":{"S 2.2 GHz":{"rate":1000000.0,"free_space":{"passes":[{"start_s":12200.0,"duration_s":180.0,"max_elev_deg":6.317428860318859,"min_margin_db":9.400099621022225,"max_margin_db":9.887286942424755,"time_link_up_s":180.0,"data_volume_bits":180000000.0,"max_doppler_hz":16544.101401416247,"max_doppler_rate_hz_s":201.57990264686254},{"start_s":17880.0,"duration_s":510.0,"max_elev_deg":52.8557025221916,"min_margin_db":9.391246407443209,"max_margin_db":20.503442123045307,"time_link_up_s":510.0,"data_volume_bits":510000000.0,"max_doppler_hz":49744.8358647305,"max_doppler_rate_hz_s":716.484671291533},{"start_s":23770.0,"duration_s":290.0,"max_elev_deg":8.870752370479028,"min_margin_db":9.373740520957103,"max_margin_db":10.881938404473505,"time_link_up_s":290.0,"data_volume_bits":290000000.0,"max_doppler_hz":28106.730973711372,"max_doppler_rate_hz_s":236.2388816644058},{"start_s":72020.0,"duration_s":470.0,"max_elev_deg":28.460183876989348,"min_margin_db":9.431615990542571,"max_margin_db":16.72229786549052,"time_link_up_s":470.0,"data_volume_bits":470000000.0,"max_doppler_hz":46918.51707075271,"max_doppler_rate_hz_s":470.16119673647836},{"start_s":77840.0,"duration_s":430.0,"max_elev_deg":18.771580810785895,"min_margin_db":9.459149009250854,"max_margin_db":14.22129110440223,"time_link_up_s":430.0,"data_volume_bits":430000000.0,"max_doppler_hz":42018.19821905559,"max_doppler_rate_hz_s":344.08767576416255},{"start_s":101410.0,"duration_s":470.0,"max_elev_deg":27.46183814637875,"min_margin_db":9.40813896159192,"max_margin_db":16.4575790325181,"time_link_up_s":470.0,"data_volume_bits":470000000.0,"max_doppler_hz":46174.54928428499,"max_doppler_rate_hz_s":449.172829635996},{"start_s":107230.0,"duration_s":420.0,"max_elev_deg":17.811124769006376,"min_margin_db":9.386112475611657,"max_margin_db":13.922796950659308,"time_link_up_s":420.0,"data_volume_bits":420000000.0,"max_doppler_hz":41859.10198338866,"max_doppler_rate_hz_s":338.75291415319055},{"start_s":155580.0,"duration_s":390.0,"max_elev_deg":14.699086398467268,"min_margin_db":9.455779216993239,"max_margin_db":12.967981126130997,"time_link_up_s":390.0,"data_volume_bits":390000000.0,"max_doppler_hz":38641.327963869946,"max_doppler_rate_hz_s":303.2801546015024},{"start_s":161330.0,"duration_s":480.0,"max_elev_deg":32.40807159571189,"min_margin_db":9.522227454952105,"max_margin_db":17.532766790120338,"time_link_up_s":480.0,"data_volume_bits":480000000.0,"max_doppler_hz":47384.53123966006,"max_doppler_rate_hz_s":510.0833069534877},{"start_s":184950.0,"duration_s":410.0,"max_elev_deg":16.347346033807035,"min_margin_db":9.434767853342425,"max_margin_db":13.464666217980994,"time_link_up_s":410.0,"data_volume_bits":410000000.0,"max_doppler_hz":39884.18897117789,"max_doppler_rate_hz_s":314.10811556541665},{"start_s":190730.0,"duration_s":480.0,"max_elev_deg":34.90103088663338,"min_margin_db":9.554096877444938,"max_margin_db":17.994102938798637,"time_link_up_s":480.0,"data_volume_bits":480000000.0,"max_doppler_hz":48097.349941306406,"max_doppler_rate_hz_s":544.6306128594169},{"start_s":239200.0,"duration_s":210.0,"max_elev_deg":6.911706193281768,"min_margin_db":9.454013872758669,"max_margin_db":10.155532342341122,"time_link_up_s":210.0,"data_volume_bits":210000000.0,"max_doppler_hz":19991.059685699995,"max_doppler_rate_hz_s":216.47192375223062},{"start_s":244830.0,"duration_s":510.0,"max_elev_deg":65.71653503389304,"min_margin_db":9.42574733734681,"max_margin_db":21.603457205939964,"time_link_up_s":510.0,"data_volume_bits":510000000.0,"max_doppler_hz":50235.0813249687,"max_doppler_rate_hz_s":816.237211308351},{"start_s":250810.0,"duration_s":230.0,"max_elev_deg":7.326857363917783,"min_margin_db":9.417436725668058,"max_margin_db":10.296079947540523,"time_link_up_s":230.0,"data_volume_bits":230000000.0,"max_doppler_hz":21772.536300518343,"max_doppler_rate_hz_s":212.47940054495945}],"up_s":5480.0,"volume_gbit":5.48},"itu_p0.1":{"passes":[{"start_s":12200.0,"duration_s":180.0,"max_elev_deg":6.317428860318859,"min_margin_db":8.487961995100225,"max_margin_db":9.083405478794422,"time_link_up_s":180.0,"data_volume_bits":180000000.0,"max_doppler_hz":16544.101401416247,"max_doppler_rate_hz_s":201.57990264686254},{"start_s":17880.0,"duration_s":510.0,"max_elev_deg":52.8557025221916,"min_margin_db":8.474298816104042,"max_margin_db":20.397687252943033,"time_link_up_s":510.0,"data_volume_bits":510000000.0,"max_doppler_hz":49744.8358647305,"max_doppler_rate_hz_s":716.484671291533},{"start_s":23770.0,"duration_s":290.0,"max_elev_deg":8.870752370479028,"min_margin_db":8.454496064679294,"max_margin_db":10.30524291034499,"time_link_up_s":290.0,"data_volume_bits":290000000.0,"max_doppler_hz":28106.730973711372,"max_doppler_rate_hz_s":236.2388816644058},{"start_s":72020.0,"duration_s":470.0,"max_elev_deg":28.460183876989348,"min_margin_db":8.521409252250425,"max_margin_db":16.545433940038624,"time_link_up_s":470.0,"data_volume_bits":470000000.0,"max_doppler_hz":46918.51707075271,"max_doppler_rate_hz_s":470.16119673647836},{"start_s":77840.0,"duration_s":430.0,"max_elev_deg":18.771580810785895,"min_margin_db":8.552786739032516,"max_margin_db":13.957935077948495,"time_link_up_s":430.0,"data_volume_bits":430000000.0,"max_doppler_hz":42018.19821905559,"max_doppler_rate_hz_s":344.08767576416255},{"start_s":101410.0,"duration_s":470.0,"max_elev_deg":27.46183814637875,"min_margin_db":8.497069769717815,"max_margin_db":16.27468563633693,"time_link_up_s":470.0,"data_volume_bits":470000000.0,"max_doppler_hz":46174.54928428499,"max_doppler_rate_hz_s":449.172829635996},{"start_s":107230.0,"duration_s":420.0,"max_elev_deg":17.811124769006376,"min_margin_db":8.469419966479752,"max_margin_db":13.644559579864453,"time_link_up_s":420.0,"data_volume_bits":420000000.0,"max_doppler_hz":41859.10198338866,"max_doppler_rate_hz_s":338.75291415319055},{"start_s":155580.0,"duration_s":390.0,"max_elev_deg":14.699086398467268,"min_margin_db":8.545666948387765,"max_margin_db":12.636997347690201,"time_link_up_s":390.0,"data_volume_bits":390000000.0,"max_doppler_hz":38641.327963869946,"max_doppler_rate_hz_s":303.2801546015024},{"start_s":161330.0,"duration_s":480.0,"max_elev_deg":32.40807159571189,"min_margin_db":8.633610021804987,"max_margin_db":17.375466827053717,"time_link_up_s":480.0,"data_volume_bits":480000000.0,"max_doppler_hz":47384.53123966006,"max_doppler_rate_hz_s":510.0833069534877},{"start_s":184950.0,"duration_s":410.0,"max_elev_deg":16.347346033807035,"min_margin_db":8.528995173929605,"max_margin_db":13.163778957825532,"time_link_up_s":410.0,"data_volume_bits":410000000.0,"max_doppler_hz":39884.18897117789,"max_doppler_rate_hz_s":314.10811556541665},{"start_s":190730.0,"duration_s":480.0,"max_elev_deg":34.90103088663338,"min_margin_db":8.669802214148948,"max_margin_db":17.847431763024478,"time_link_up_s":480.0,"data_volume_bits":480000000.0,"max_doppler_hz":48097.349941306406,"max_doppler_rate_hz_s":544.6306128594169},{"start_s":239200.0,"duration_s":210.0,"max_elev_deg":6.911706193281768,"min_margin_db":8.544924944438623,"max_margin_db":9.404232054156427,"time_link_up_s":210.0,"data_volume_bits":210000000.0,"max_doppler_hz":19991.059685699995,"max_doppler_rate_hz_s":216.47192375223062},{"start_s":244830.0,"duration_s":510.0,"max_elev_deg":65.71653503389304,"min_margin_db":8.515948550253515,"max_margin_db":21.511013432827827,"time_link_up_s":510.0,"data_volume_bits":510000000.0,"max_doppler_hz":50235.0813249687,"max_doppler_rate_hz_s":816.237211308351},{"start_s":250810.0,"duration_s":230.0,"max_elev_deg":7.326857363917783,"min_margin_db":8.506479768991827,"max_margin_db":9.581617110566444,"time_link_up_s":230.0,"data_volume_bits":230000000.0,"max_doppler_hz":21772.536300518343,"max_doppler_rate_hz_s":212.47940054495945}],"up_s":5480.0,"volume_gbit":5.48}},"X 8.2 GHz":{"rate":10000000.0,"free_space":{"passes":[{"start_s":12200.0,"duration_s":180.0,"max_elev_deg":6.317428860318859,"min_margin_db":11.613714911878692,"max_margin_db":12.100902233281221,"time_link_up_s":180.0,"data_volume_bits":1800000000.0,"max_doppler_hz":61664.37795073328,"max_doppler_rate_hz_s":751.3432735019422},{"start_s":17880.0,"duration_s":510.0,"max_elev_deg":52.8557025221916,"min_margin_db":11.604861698299676,"max_margin_db":22.717057413901745,"time_link_up_s":510.0,"data_volume_bits":5100000000.0,"max_doppler_hz":185412.57004126822,"max_doppler_rate_hz_s":2670.5337748138963},{"start_s":23770.0,"duration_s":290.0,"max_elev_deg":8.870752370479028,"min_margin_db":11.587355811813513,"max_margin_db":13.095553695329915,"time_link_up_s":290.0,"data_volume_bits":2900000000.0,"max_doppler_hz":104761.45181110602,"max_doppler_rate_hz_s":880.526740749149},{"start_s":72020.0,"duration_s":470.0,"max_elev_deg":28.460183876989348,"min_margin_db":11.64523128139901,"max_margin_db":18.935913156346988,"time_link_up_s":470.0,"data_volume_bits":4700000000.0,"max_doppler_hz":174878.10908189646,"max_doppler_rate_hz_s":1752.419006017783},{"start_s":77840.0,"duration_s":430.0,"max_elev_deg":18.771580810785895,"min_margin_db":11.672764300107264,"max_margin_db":16.43490639525867,"time_link_up_s":430.0,"data_volume_bits":4300000000.0,"max_doppler_hz":156613.28427102536,"max_doppler_rate_hz_s":1282.508609666424},{"start_s":101410.0,"duration_s":470.0,"max_elev_deg":27.46183814637875,"min_margin_db":11.621754252448358,"max_margin_db":18.67119432337454,"time_link_up_s":470.0,"data_volume_bits":4700000000.0,"max_doppler_hz":172105.13824142588,"max_doppler_rate_hz_s":1674.1896377341668},{"start_s":107230.0,"duration_s":420.0,"max_elev_deg":17.811124769006376,"min_margin_db":11.599727766468124,"max_margin_db":16.136412241515774,"time_link_up_s":420.0,"data_volume_bits":4200000000.0,"max_doppler_hz":156020.28921081228,"max_doppler_rate_hz_s":1262.6244982073463},{"start_s":155580.0,"duration_s":390.0,"max_elev_deg":14.699086398467268,"min_margin_db":11.669394507849706,"max_margin_db":15.181596416987436,"time_link_up_s":390.0,"data_volume_bits":3900000000.0,"max_doppler_hz":144026.76786533342,"max_doppler_rate_hz_s":1130.407848969236},{"start_s":161330.0,"duration_s":480.0,"max_elev_deg":32.40807159571189,"min_margin_db":11.735842745808544,"max_margin_db":19.746382080976804,"time_link_up_s":480.0,"data_volume_bits":4800000000.0,"max_doppler_hz":176615.0709841875,"max_doppler_rate_hz_s":1901.2195986448176},{"start_s":184950.0,"duration_s":410.0,"max_elev_deg":16.347346033807035,"min_margin_db":11.648383144198892,"max_margin_db":15.678281508837433,"time_link_up_s":410.0,"data_volume_bits":4100000000.0,"max_doppler_hz":148659.24980166304,"max_doppler_rate_hz_s":1170.7666125620076},{"start_s":190730.0,"duration_s":480.0,"max_elev_deg":34.90103088663338,"min_margin_db":11.767712168301404,"max_margin_db":20.207718229655075,"time_link_up_s":480.0,"data_volume_bits":4800000000.0,"max_doppler_hz":179271.94069032389,"max_doppler_rate_hz_s":2029.986829748736},{"start_s":239200.0,"duration_s":210.0,"max_elev_deg":6.911706193281768,"min_margin_db":11.667629163615135,"max_margin_db":12.369147633197532,"time_link_up_s":210.0,"data_volume_bits":2100000000.0,"max_doppler_hz":74512.1315557909,"max_doppler_rate_hz_s":806.8498976219505},{"start_s":244830.0,"duration_s":510.0,"max_elev_deg":65.71653503389304,"min_margin_db":11.639362628203248,"max_margin_db":23.81707249679643,"time_link_up_s":510.0,"data_volume_bits":5100000000.0,"max_doppler_hz":187239.84857488333,"max_doppler_rate_hz_s":3042.338696694763},{"start_s":250810.0,"duration_s":230.0,"max_elev_deg":7.326857363917783,"min_margin_db":11.631052016524468,"max_margin_db":12.509695238396962,"time_link_up_s":230.0,"data_volume_bits":2300000000.0,"max_doppler_hz":81152.18075647745,"max_doppler_rate_hz_s":791.9686747584852}],"up_s":5480.0,"volume_gbit":54.8},"itu_p0.1":{"passes":[{"start_s":12200.0,"duration_s":180.0,"max_elev_deg":6.317428860318859,"min_margin_db":4.889630055361767,"max_margin_db":6.128674997647,"time_link_up_s":180.0,"data_volume_bits":1800000000.0,"max_doppler_hz":61664.37795073328,"max_doppler_rate_hz_s":751.3432735019422},{"start_s":17880.0,"duration_s":510.0,"max_elev_deg":52.8557025221916,"min_margin_db":4.847585713848421,"max_margin_db":22.004054538253687,"time_link_up_s":510.0,"data_volume_bits":5100000000.0,"max_doppler_hz":185412.57004126822,"max_doppler_rate_hz_s":2670.5337748138963},{"start_s":23770.0,"duration_s":290.0,"max_elev_deg":8.870752370479028,"min_margin_db":4.814236455163698,"max_margin_db":8.73641116436973,"time_link_up_s":290.0,"data_volume_bits":2900000000.0,"max_doppler_hz":104761.45181110602,"max_doppler_rate_hz_s":880.526740749149},{"start_s":72020.0,"duration_s":470.0,"max_elev_deg":28.460183876989348,"min_margin_db":4.934475403673634,"max_margin_db":17.669677402600076,"time_link_up_s":470.0,"data_volume_bits":4700000000.0,"max_doppler_hz":174878.10908189646,"max_doppler_rate_hz_s":1752.419006017783},{"start_s":77840.0,"duration_s":430.0,"max_elev_deg":18.771580810785895,"min_margin_db":4.9885553127359294,"max_margin_db":14.4620528713011,"time_link_up_s":430.0,"data_volume_bits":4300000000.0,"max_doppler_hz":156613.28427102536,"max_doppler_rate_hz_s":1282.508609666424},{"start_s":101410.0,"duration_s":470.0,"max_elev_deg":27.46183814637875,"min_margin_db":4.905044482090663,"max_margin_db":17.357195648833457,"time_link_up_s":470.0,"data_volume_bits":4700000000.0,"max_doppler_hz":172105.13824142588,"max_doppler_rate_hz_s":1674.1896377341668},{"start_s":107230.0,"duration_s":420.0,"max_elev_deg":17.811124769006376,"min_margin_db":4.844211538227004,"max_margin_db":14.042796699737554,"time_link_up_s":420.0,"data_volume_bits":4200000000.0,"max_doppler_hz":156020.28921081228,"max_doppler_rate_hz_s":1262.6244982073463},{"start_s":155580.0,"duration_s":390.0,"max_elev_deg":14.699086398467268,"min_margin_db":4.959290829688118,"max_margin_db":12.666803070695043,"time_link_up_s":390.0,"data_volume_bits":3900000000.0,"max_doppler_hz":144026.76786533342,"max_doppler_rate_hz_s":1130.407848969236},{"start_s":161330.0,"duration_s":480.0,"max_elev_deg":32.40807159571189,"min_margin_db":5.174312260622248,"max_margin_db":18.63419104927249,"time_link_up_s":480.0,"data_volume_bits":4800000000.0,"max_doppler_hz":176615.0709841875,"max_doppler_rate_hz_s":1901.2195986448176},{"start_s":184950.0,"duration_s":410.0,"max_elev_deg":16.347346033807035,"min_margin_db":4.968246402295026,"max_margin_db":13.402402049755867,"time_link_up_s":410.0,"data_volume_bits":4100000000.0,"max_doppler_hz":148659.24980166304,"max_doppler_rate_hz_s":1170.7666125620076},{"start_s":190730.0,"duration_s":480.0,"max_elev_deg":34.90103088663338,"min_margin_db":5.236103954982742,"max_margin_db":19.178918100159837,"time_link_up_s":480.0,"data_volume_bits":4800000000.0,"max_doppler_hz":179271.94069032389,"max_doppler_rate_hz_s":2029.986829748736},{"start_s":239200.0,"duration_s":210.0,"max_elev_deg":6.911706193281768,"min_margin_db":4.96459085218952,"max_margin_db":6.765705074964121,"time_link_up_s":210.0,"data_volume_bits":2100000000.0,"max_doppler_hz":74512.1315557909,"max_doppler_rate_hz_s":806.8498976219505},{"start_s":244830.0,"duration_s":510.0,"max_elev_deg":65.71653503389304,"min_margin_db":4.931423211225695,"max_margin_db":23.20459989007799,"time_link_up_s":510.0,"data_volume_bits":5100000000.0,"max_doppler_hz":187239.84857488333,"max_doppler_rate_hz_s":3042.338696694763},{"start_s":250810.0,"duration_s":230.0,"max_elev_deg":7.326857363917783,"min_margin_db":4.91511702278655,"max_margin_db":7.166148218450363,"time_link_up_s":230.0,"data_volume_bits":2300000000.0,"max_doppler_hz":81152.18075647745,"max_doppler_rate_hz_s":791.9686747584852}],"up_s":5480.0,"volume_gbit":54.8}}},"rr":{"samples":520,"step_s":10.0,"max_abs_diff_m_s":25.089789167592524,"criterion_m_s":1.0,"criteria_met":false},"rr_posthoc":{"samples":3718,"step_s":0.5,"max_abs_diff_m_s":0.061587585502564934,"criterion_m_s":1.0,"criteria_met":true,"post_hoc":true}},"source":"results/passes.json","path":"*"},"checks":{"formulas":{"value":{"fspl_max_diff_db":0.007783221883414626,"dish_gain_max_diff_db":0.0065833953241352106,"boltzmann_diff_db":0.0008328267823287661,"ebn0_ber_1e-5_db":9.587858346847607,"ebn0_ber_1e-6_db":10.529831699571446,"ber_roundtrip_1e-5":1.0000000000000003e-05,"ebn0_route_max_diff_db":5.3290705182007514e-14,"criteria":{"fspl":true,"dish":true,"boltzmann":true,"ber":true,"route":true},"criteria_met":true},"source":"results/validation_formulas.json","path":"*"},"range":{"value":{"n_samples":457,"max_rel_diff":0.006873322821769033,"median_rel_diff":0.0009042120372059708,"by_station":{"Cairo":274,"Quito":183,"Tromso":0},"criteria_met":true},"source":"results/validation_range.json","path":"*"}},"limits":["Atmospheric losses come from the ITU-R statistical models for three sites only, two bands and three exceedance levels; elsewhere, enter your own values. They are long-term statistics, not a forecast for a given day. No ionospheric effects.","Not checked against a measured link, a mission link budget or a vendor tool.","Spherical Earth: slant range is within about 1 percent of the WGS84 value for the ISS passes tested.","Noise: the sky noise of an absorbing atmosphere is added with a fixed medium temperature of 275 K; no feed-line loss before the LNA, no Sun or Moon noise. Put them in the antenna temperature.","Modulation: only uncoded BPSK/QPSK has a built-in BER curve. No coding gain or fading margin. Doppler is reported over passes, not corrected.","The pass analysis uses the ISS orbit as an example LEO orbit (about 420 km), while the fixed examples assume 500 to 550 km.","The three examples use made-up but typical values and are not the parameters of any real mission.","Not peer reviewed."]};</script>
+<script>/* Link budget calculator page. Formulas: web/linkbudget.js (window.LB), checked against Python; ITU-R table
+ * interpolation: web/atmosphere.js (window.ATM), checked against numpy. Data: window.DATA from results/. */
+(function () {
+  "use strict";
+  var D = window.DATA, EX = D.examples.value, AT = D.atmosphere.value, NS = "http://www.w3.org/2000/svg";
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, text) { var n = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text != null) n.textContent = text; return n; }
+  function sv(tag, attrs, text) { var n = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text != null) n.textContent = text; return n; }
+  function svg(box, W, H, label) { box.textContent = ""; var s = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": label }); box.appendChild(s); return s; }
+  function src() { var d = el("div", { class: "src" }); d.append("Source: "); Array.prototype.forEach.call(arguments, function (s, i) { if (i) d.append("; "); d.appendChild(el("code", null, s)); }); return d; }
+  function f2(v) { return Number(v).toFixed(2); }
+  var n = function (id) { return parseFloat($(id).value); };
+
+  EX.cases.forEach(function (c, i) { $("ex").appendChild(el("option", { value: i }, c.name)); });
+  AT.sites.forEach(function (s) { $("site").appendChild(el("option", { value: s }, s)); });
+  Object.keys(AT.bands).forEach(function (b) { $("band").appendChild(el("option", { value: b }, b)); });
+  AT.p_keys.forEach(function (k) { $("pp").appendChild(el("option", { value: k }, k + " % of the year")); });
+  $("pp").value = AT.p_keys[1];
+
+  function load(i) {
+    var c = EX.cases[i], p = c.inputs;
+    $("f").value = p.freq_hz / 1e6; $("p").value = p.tx_power_w; $("gt").value = p.tx_gain_dbi; $("lt").value = p.tx_loss_db;
+    $("alt").value = p.alt_km; $("el").value = p.elev_deg; $("dist").value = ""; $("ol").value = p.other_losses_db;
+    $("rxm").value = "gain"; $("rg").value = +p.rx_gain_dbi.toFixed(2); $("ta").value = c.antenna_temp_k; $("nf").value = c.lna_noise_figure_db;
+    $("rb").value = p.data_rate_bps; $("rq").value = "ber"; $("ber").value = EX.target_ber; $("req").value = +p.required_ebn0_db.toFixed(2);
+    $("il").value = p.implementation_loss_db;
+    var best = Object.keys(AT.bands).reduce(function (a, b) { return Math.abs(AT.bands[b].freq_ghz * 1e3 - p.freq_hz / 1e6) < Math.abs(AT.bands[a].freq_ghz * 1e3 - p.freq_hz / 1e6) ? b : a; });
+    $("band").value = best;
+    calc();
+  }
+  function table() { return $("site").value ? AT.tables[$("site").value + "|" + $("band").value + "|" + $("pp").value] : null; }
+  function atmAt(elev) {
+    var t = table();
+    if (!t) return { loss: 0, noise: 0 };
+    return { loss: ATM.interp(elev, AT.elevation, t.total), noise: ATM.interp(elev, AT.elevation, t.noise) };
+  }
+  function params(elevOverride) {
+    var fz = n("f") * 1e6, rg = $("rxm").value === "dish" ? LB.dishGainDbi(n("dd"), fz, n("de")) : n("rg");
+    var req = $("rq").value === "ber" ? LB.requiredEbn0Db(n("ber")) : n("req");
+    var elev = elevOverride != null ? elevOverride : n("el"), a = atmAt(elev);
+    var p = { tx_power_w: n("p"), tx_gain_dbi: n("gt"), tx_loss_db: n("lt") || 0, freq_hz: fz, other_losses_db: (n("ol") || 0) + a.loss,
+      rx_gain_dbi: rg, system_temp_k: LB.systemNoiseTempK(n("ta") + a.noise, n("nf")), data_rate_bps: n("rb"), required_ebn0_db: req,
       implementation_loss_db: n("il") || 0 };
-    if ($("dist").value !== "") p.distance_km = n("dist"); else { p.alt_km = n("alt"); p.elev_deg = n("el"); }
-    const b = LB.linkBudget(p);
-    if (Object.values(b).some(v => typeof v === "number" && !isFinite(v))) throw new Error("check the inputs");
-    const rows = [["Distance", b.distance_km.toFixed(1) + " km"], ["Free-space path loss", b.fspl_db.toFixed(2) + " dB"],
-      ["EIRP", b.eirp_dbw.toFixed(2) + " dBW"], ["Other losses", b.other_losses_db.toFixed(2) + " dB"],
-      ["Receive gain", rg.toFixed(2) + " dBi"], ["System noise temperature", p.system_temp_k.toFixed(1) + " K"],
-      ["G/T", b.g_over_t_dbk.toFixed(2) + " dB/K"], ["Received power", b.rx_power_dbw.toFixed(2) + " dBW"],
-      ["C/N0", b.c_over_n0_dbhz.toFixed(2) + " dB-Hz"], ["Eb/N0", b.ebn0_db.toFixed(2) + " dB"],
-      ["Required Eb/N0", req.toFixed(2) + " dB"], ["Implementation loss", b.implementation_loss_db.toFixed(2) + " dB"],
-      ["Margin", '<span class="' + (b.margin_db >= 0 ? "good" : "bad") + '">' + b.margin_db.toFixed(2) + " dB</span>"]];
-    $("out").innerHTML = rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("");
-  } catch (e) { $("out").innerHTML = ""; $("err").textContent = e.message; }
-}
-document.querySelectorAll("input,select").forEach(e => { if (e.id !== "ex") e.addEventListener("input", calc); });
-$("ex").addEventListener("change", e => load(e.target.value)); load(0);
-</script></body></html>
+    if ($("dist").value !== "" && elevOverride == null) p.distance_km = n("dist"); else { p.alt_km = n("alt"); p.elev_deg = elev; }
+    return { p: p, rg: rg, req: req, atm: a };
+  }
+  function calc() {
+    $("err").textContent = "";
+    var t = table(), freqGhz = n("f") / 1e3;
+    $("band").disabled = $("pp").disabled = !$("site").value;
+    if (t && Math.abs(AT.bands[$("band").value].freq_ghz - freqGhz) / freqGhz > 0.1)
+      $("err").textContent = "The band table (" + $("band").value + ") is not near your frequency: the atmospheric numbers do not apply.";
+    try {
+      var q = params(), b = LB.linkBudget(q.p);
+      if (Object.keys(b).some(function (k) { return typeof b[k] === "number" && !isFinite(b[k]); })) throw new Error("Check the inputs: one of them gives a number that is not finite.");
+      $("atm").value = $("site").value ? f2(q.atm.loss) + " dB, +" + q.atm.noise.toFixed(0) + " K" : "nothing";
+      $("mval").textContent = (b.margin_db >= 0 ? "+" : "") + f2(b.margin_db) + " dB";
+      $("mval").className = b.margin_db >= 0 ? "ok" : "no";
+      $("mtext").textContent = b.margin_db >= 0 ? "margin: the link closes" : "short: the link does not close";
+      var rows = [["Transmit power", f2(b.tx_power_dbw) + " dBW"], ["EIRP", f2(b.eirp_dbw) + " dBW"], ["Distance", b.distance_km.toFixed(0) + " km"],
+        ["Free-space path loss", "−" + f2(b.fspl_db) + " dB"], ["Other losses (incl. atmosphere)", "−" + f2(b.other_losses_db) + " dB"],
+        ["Receive gain", "+" + f2(q.rg) + " dBi"], ["Received power", f2(b.rx_power_dbw) + " dBW"], ["System noise temperature", q.p.system_temp_k.toFixed(0) + " K"],
+        ["G/T", f2(b.g_over_t_dbk) + " dB/K"], ["C/N0", f2(b.c_over_n0_dbhz) + " dB-Hz"], ["Eb/N0", f2(b.ebn0_db) + " dB"],
+        ["Required Eb/N0", f2(q.req) + " dB"], ["Implementation loss", f2(b.implementation_loss_db) + " dB"]];
+      var tb = $("out"); tb.textContent = "";
+      rows.forEach(function (r) { var tr = el("tr"); tr.appendChild(el("td", null, r[0])); tr.appendChild(el("td", null, r[1])); tb.appendChild(tr); });
+      ladder(b, q); elevChart();
+    } catch (e) { $("out").textContent = ""; $("mval").textContent = ""; $("mtext").textContent = ""; $("err").textContent = e.message; }
+  }
+  function ladder(b, q) {
+    var box = $("ladder"), W = 560, H = 200, m = { l: 150, r: 60, t: 10, b: 24 };
+    var steps = [["EIRP", b.eirp_dbw], ["− path loss", -b.fspl_db], ["− other losses", -b.other_losses_db], ["+ receive gain", q.rg]];
+    var s = svg(box, W, H, "Signal level from EIRP to received power, in dBW");
+    var levels = [], lvl = 0; steps.forEach(function (st) { var a = lvl; lvl += st[1]; levels.push([st[0], a, lvl]); });
+    var vals = []; levels.forEach(function (l) { vals.push(l[1], l[2]); });
+    var lo = Math.min.apply(null, vals) - 5, hi = Math.max.apply(null, vals) + 5, x = function (v) { return m.l + (v - lo) / (hi - lo) * (W - m.l - m.r); };
+    var row = (H - m.t - m.b) / levels.length;
+    levels.forEach(function (l, i) {
+      var y = m.t + i * row + 6, a = Math.min(l[1], l[2]), z = Math.max(l[1], l[2]);
+      s.appendChild(sv("text", { x: m.l - 8, y: y + row / 2, "text-anchor": "end", fill: "var(--ink)" }, l[0]));
+      s.appendChild(sv("rect", { x: x(a), y: y, width: Math.max(1, x(z) - x(a)), height: row - 12, rx: 2, fill: l[2] >= l[1] ? "var(--blue)" : "var(--red)", "fill-opacity": 0.85 }));
+      s.appendChild(sv("text", { x: x(z) + 4, y: y + row / 2 }, (l[2] - l[1] >= 0 ? "+" : "") + (l[2] - l[1]).toFixed(1)));
+    });
+    s.appendChild(sv("text", { x: m.l, y: H - 6 }, "signal level, dBW (ends at the received power " + f2(b.rx_power_dbw) + " dBW)"));
+  }
+  function elevChart() {
+    var box = $("elchart"), W = 1080, H = 300, m = { l: 56, r: 16, t: 14, b: 36 }, els = [], fs = [], at = [];
+    for (var e = 5; e <= 90; e += 1) {
+      els.push(e);
+      var q = params(e), saved = $("site").value;
+      fs.push(LB.linkBudget(Object.assign({}, q.p, { other_losses_db: q.p.other_losses_db - q.atm.loss, system_temp_k: LB.systemNoiseTempK(n("ta"), n("nf")) })).margin_db);
+      at.push(saved ? LB.linkBudget(q.p).margin_db : null);
+    }
+    var all = fs.concat(at.filter(function (v) { return v != null; })).concat([0]);
+    var lo = Math.floor(Math.min.apply(null, all) / 5) * 5, hi = Math.ceil(Math.max.apply(null, all) / 5) * 5;
+    var x = function (v) { return m.l + (v - 5) / 85 * (W - m.l - m.r); }, y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
+    var s = svg(box, W, H, "Link margin against elevation");
+    for (var v = lo; v <= hi; v += 5) { s.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "grid" })); s.appendChild(sv("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, v + " dB")); }
+    [5, 10, 20, 30, 45, 60, 75, 90].forEach(function (e) { s.appendChild(sv("text", { x: x(e), y: H - 12, "text-anchor": "middle" }, e + "°")); });
+    s.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: "var(--red)", "stroke-width": 1.5 }));
+    s.appendChild(sv("polyline", { points: els.map(function (e, i) { return x(e) + "," + y(fs[i]); }).join(" "), fill: "none", stroke: "var(--blue)", "stroke-width": 2.2 }));
+    if (at[0] != null) s.appendChild(sv("polyline", { points: els.map(function (e, i) { return x(e) + "," + y(at[i]); }).join(" "), fill: "none", stroke: "var(--amber)", "stroke-width": 2.2 }));
+    s.appendChild(sv("text", { x: (m.l + W - m.r) / 2, y: H - 0, "text-anchor": "middle" }, ""));
+  }
+  ["f", "p", "gt", "lt", "alt", "el", "dist", "ol", "site", "band", "pp", "rxm", "rg", "dd", "de", "ta", "nf", "rb", "rq", "ber", "req", "il"].forEach(function (id) { $(id).addEventListener("input", calc); });
+  $("ex").addEventListener("change", function (e) { load(e.target.value); });
+  $("ex").value = "1";
+  load(1);
+
+  // passes
+  (function passes() {
+    var P = D.passes.value, names = Object.keys(P.links), cur = names[0];
+    $("pass-text").textContent = "The S-band and X-band examples run over " + P.hours / 24 + " days of real passes of a satellite in the ISS orbit over " + P.site +
+      ", every 10 s above 5° elevation: margin at every sample, data volume while the margin is positive, and the largest Doppler shift. Blue is free space; amber adds the ITU-R losses exceeded " + P.p_atm + " % of the year.";
+    names.forEach(function (nm) {
+      var b = el("button", { type: "button", "aria-pressed": nm === cur ? "true" : "false" }, nm);
+      b.addEventListener("click", function () { cur = nm; document.querySelectorAll("#pass-link button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); draw(); });
+      $("pass-link").appendChild(b);
+    });
+    function draw() {
+      var L = P.links[cur], fsP = L.free_space.passes, atP = L["itu_p0.1"].passes;
+      var box = $("pass-chart"), W = 540, H = 320, m = { l: 50, r: 12, t: 12, b: 40 };
+      var s = svg(box, W, H, "Lowest and highest margin of each pass, " + cur);
+      var all = fsP.map(function (p) { return p.max_margin_db; }).concat(atP.map(function (p) { return p.min_margin_db; })).concat([0]);
+      var lo = Math.floor(Math.min.apply(null, all) / 5) * 5, hi = Math.ceil(Math.max.apply(null, all) / 5) * 5;
+      var x = function (h) { return m.l + h / P.hours * (W - m.l - m.r); }, y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
+      for (var v = lo; v <= hi; v += 5) { s.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "grid" })); s.appendChild(sv("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, v)); }
+      for (var h = 0; h <= P.hours; h += 24) s.appendChild(sv("text", { x: x(h), y: H - 22, "text-anchor": "middle" }, "+" + h + " h"));
+      s.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: "var(--red)" }));
+      [[fsP, "var(--blue)", -3], [atP, "var(--amber)", 3]].forEach(function (g) {
+        g[0].forEach(function (p) {
+          var cx = x((p.start_s + p.duration_s / 2) / 3600) + g[2];
+          var r = sv("line", { x1: cx, x2: cx, y1: y(p.min_margin_db), y2: y(p.max_margin_db), stroke: g[1], "stroke-width": 4, "stroke-linecap": "round" });
+          r.appendChild(sv("title", null, "Pass at +" + (p.start_s / 3600).toFixed(1) + " h, max elevation " + p.max_elev_deg.toFixed(0) + "°: margin " + f2(p.min_margin_db) + " to " + f2(p.max_margin_db) + " dB"));
+          s.appendChild(r);
+        });
+      });
+      s.appendChild(sv("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, "each bar: one pass, from its lowest to its highest margin (dB)"));
+      var t = $("pass-table"); t.textContent = "";
+      var hd = el("tr"); ["", "Free space", "ITU-R, " + P.p_atm + " %"].forEach(function (h) { hd.appendChild(el("th", null, h)); });
+      var th = el("thead"); th.appendChild(hd); t.appendChild(th);
+      var tb = el("tbody");
+      var mn = function (ps) { return Math.min.apply(null, ps.map(function (p) { return p.min_margin_db; })); };
+      [["Passes above 5°", fsP.length, atP.length], ["Time with the link up", (L.free_space.up_s / 60).toFixed(0) + " min", (L["itu_p0.1"].up_s / 60).toFixed(0) + " min"],
+       ["Data at " + (L.rate / 1e6) + " Mbit/s", L.free_space.volume_gbit.toFixed(1) + " Gbit", L["itu_p0.1"].volume_gbit.toFixed(1) + " Gbit"],
+       ["Lowest margin", f2(mn(fsP)) + " dB", f2(mn(atP)) + " dB"],
+       ["Largest Doppler shift", (Math.max.apply(null, fsP.map(function (p) { return p.max_doppler_hz; })) / 1e3).toFixed(1) + " kHz", ""]].forEach(function (r) {
+        var tr = el("tr"); r.forEach(function (c) { tr.appendChild(el("td", null, String(c))); }); tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+    }
+    draw();
+    $("pass-src").appendChild(src(D.passes.source, D.atmosphere.source));
+  })();
+
+  (function checks() {
+    var fm = D.checks.formulas.value, rg = D.checks.range.value, rr = D.passes.value.rr, rp = D.passes.value.rr_posthoc;
+    var c = [
+      ["Formulas against independent forms", fm.criteria_met, "Path loss within " + fm.fspl_max_diff_db.toFixed(4) + " dB, dish gain within " + fm.dish_gain_max_diff_db.toFixed(3) +
+        " dB, uncoded BPSK/QPSK " + f2(fm["ebn0_ber_1e-5_db"]) + " dB at BER 1e-5. This shows the code does what the formulas say, not that a real link behaves that way.", false],
+      ["Slant range against Skyfield", rg.criteria_met, rg.n_samples + " ISS samples above 5°: largest difference " + (rg.max_rel_diff * 100).toFixed(2) + " %, median " + (rg.median_rel_diff * 100).toFixed(2) + " %, from the spherical Earth.", false],
+      ["Range rate (Doppler)", rp.criteria_met, "The planned check failed (" + rr.max_abs_diff_m_s.toFixed(0) + " m/s against 1 m/s), because a ±" + rr.step_s + " s finite difference is too coarse, not because of the range rate. Repeated afterwards with " +
+        rp.step_s + " s steps: " + rp.max_abs_diff_m_s.toFixed(3) + " m/s over " + rp.samples + " samples.", true]];
+    c.forEach(function (x) { var d = el("div", { class: "card" + (x[3] ? " warn" : "") }); d.appendChild(el("b", { class: "v" }, x[0] + ": " + (x[3] ? (rr.criteria_met ? "met" : "planned check not met, repeat met") : (x[1] ? "met" : "not met")))); d.appendChild(el("span", null, x[2])); $("cards").appendChild(d); });
+    $("check-src").appendChild(src(D.checks.formulas.source, D.checks.range.source, D.passes.source));
+  })();
+  D.limits.forEach(function (l) { $("limits-list").appendChild(el("li", null, l)); });
+})();
+</script>
+</body></html>

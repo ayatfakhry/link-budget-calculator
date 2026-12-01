@@ -1,0 +1,673 @@
+{
+ "site": "Cairo",
+ "start_utc": "2026-11-28T12:00:00Z",
+ "hours": 72,
+ "step_s": 10.0,
+ "orbit": "tests/iss.tle",
+ "p_percent_atmosphere": 0.1,
+ "links": {
+  "S 2.2 GHz": {
+   "freq_hz": 2200000000.0,
+   "data_rate_bps": 1000000.0,
+   "free_space": {
+    "passes": [
+     {
+      "start_s": 12200.0,
+      "duration_s": 180.0,
+      "max_elev_deg": 6.317428860318859,
+      "min_margin_db": 9.400099621022225,
+      "max_margin_db": 9.887286942424755,
+      "time_link_up_s": 180.0,
+      "data_volume_bits": 180000000.0,
+      "max_doppler_hz": 16544.101401416247,
+      "max_doppler_rate_hz_s": 201.57990264686254
+     },
+     {
+      "start_s": 17880.0,
+      "duration_s": 510.0,
+      "max_elev_deg": 52.8557025221916,
+      "min_margin_db": 9.391246407443209,
+      "max_margin_db": 20.503442123045307,
+      "time_link_up_s": 510.0,
+      "data_volume_bits": 510000000.0,
+      "max_doppler_hz": 49744.8358647305,
+      "max_doppler_rate_hz_s": 716.484671291533
+     },
+     {
+      "start_s": 23770.0,
+      "duration_s": 290.0,
+      "max_elev_deg": 8.870752370479028,
+      "min_margin_db": 9.373740520957103,
+      "max_margin_db": 10.881938404473505,
+      "time_link_up_s": 290.0,
+      "data_volume_bits": 290000000.0,
+      "max_doppler_hz": 28106.730973711372,
+      "max_doppler_rate_hz_s": 236.2388816644058
+     },
+     {
+      "start_s": 72020.0,
+      "duration_s": 470.0,
+      "max_elev_deg": 28.460183876989348,
+      "min_margin_db": 9.431615990542571,
+      "max_margin_db": 16.72229786549052,
+      "time_link_up_s": 470.0,
+      "data_volume_bits": 470000000.0,
+      "max_doppler_hz": 46918.51707075271,
+      "max_doppler_rate_hz_s": 470.16119673647836
+     },
+     {
+      "start_s": 77840.0,
+      "duration_s": 430.0,
+      "max_elev_deg": 18.771580810785895,
+      "min_margin_db": 9.459149009250854,
+      "max_margin_db": 14.22129110440223,
+      "time_link_up_s": 430.0,
+      "data_volume_bits": 430000000.0,
+      "max_doppler_hz": 42018.19821905559,
+      "max_doppler_rate_hz_s": 344.08767576416255
+     },
+     {
+      "start_s": 101410.0,
+      "duration_s": 470.0,
+      "max_elev_deg": 27.46183814637875,
+      "min_margin_db": 9.40813896159192,
+      "max_margin_db": 16.4575790325181,
+      "time_link_up_s": 470.0,
+      "data_volume_bits": 470000000.0,
+      "max_doppler_hz": 46174.54928428499,
+      "max_doppler_rate_hz_s": 449.172829635996
+     },
+     {
+      "start_s": 107230.0,
+      "duration_s": 420.0,
+      "max_elev_deg": 17.811124769006376,
+      "min_margin_db": 9.386112475611657,
+      "max_margin_db": 13.922796950659308,
+      "time_link_up_s": 420.0,
+      "data_volume_bits": 420000000.0,
+      "max_doppler_hz": 41859.10198338866,
+      "max_doppler_rate_hz_s": 338.75291415319055
+     },
+     {
+      "start_s": 155580.0,
+      "duration_s": 390.0,
+      "max_elev_deg": 14.699086398467268,
+      "min_margin_db": 9.455779216993239,
+      "max_margin_db": 12.967981126130997,
+      "time_link_up_s": 390.0,
+      "data_volume_bits": 390000000.0,
+      "max_doppler_hz": 38641.327963869946,
+      "max_doppler_rate_hz_s": 303.2801546015024
+     },
+     {
+      "start_s": 161330.0,
+      "duration_s": 480.0,
+      "max_elev_deg": 32.40807159571189,
+      "min_margin_db": 9.522227454952105,
+      "max_margin_db": 17.532766790120338,
+      "time_link_up_s": 480.0,
+      "data_volume_bits": 480000000.0,
+      "max_doppler_hz": 47384.53123966006,
+      "max_doppler_rate_hz_s": 510.0833069534877
+     },
+     {
+      "start_s": 184950.0,
+      "duration_s": 410.0,
+      "max_elev_deg": 16.347346033807035,
+      "min_margin_db": 9.434767853342425,
+      "max_margin_db": 13.464666217980994,
+      "time_link_up_s": 410.0,
+      "data_volume_bits": 410000000.0,
+      "max_doppler_hz": 39884.18897117789,
+      "max_doppler_rate_hz_s": 314.10811556541665
+     },
+     {
+      "start_s": 190730.0,
+      "duration_s": 480.0,
+      "max_elev_deg": 34.90103088663338,
+      "min_margin_db": 9.554096877444938,
+      "max_margin_db": 17.994102938798637,
+      "time_link_up_s": 480.0,
+      "data_volume_bits": 480000000.0,
+      "max_doppler_hz": 48097.349941306406,
+      "max_doppler_rate_hz_s": 544.6306128594169
+     },
+     {
+      "start_s": 239200.0,
+      "duration_s": 210.0,
+      "max_elev_deg": 6.911706193281768,
+      "min_margin_db": 9.454013872758669,
+      "max_margin_db": 10.155532342341122,
+      "time_link_up_s": 210.0,
+      "data_volume_bits": 210000000.0,
+      "max_doppler_hz": 19991.059685699995,
+      "max_doppler_rate_hz_s": 216.47192375223062
+     },
+     {
+      "start_s": 244830.0,
+      "duration_s": 510.0,
+      "max_elev_deg": 65.71653503389304,
+      "min_margin_db": 9.42574733734681,
+      "max_margin_db": 21.603457205939964,
+      "time_link_up_s": 510.0,
+      "data_volume_bits": 510000000.0,
+      "max_doppler_hz": 50235.0813249687,
+      "max_doppler_rate_hz_s": 816.237211308351
+     },
+     {
+      "start_s": 250810.0,
+      "duration_s": 230.0,
+      "max_elev_deg": 7.326857363917783,
+      "min_margin_db": 9.417436725668058,
+      "max_margin_db": 10.296079947540523,
+      "time_link_up_s": 230.0,
+      "data_volume_bits": 230000000.0,
+      "max_doppler_hz": 21772.536300518343,
+      "max_doppler_rate_hz_s": 212.47940054495945
+     }
+    ],
+    "total_link_up_s": 5480.0,
+    "total_volume_gbit": 5.48
+   },
+   "itu_p0.1": {
+    "passes": [
+     {
+      "start_s": 12200.0,
+      "duration_s": 180.0,
+      "max_elev_deg": 6.317428860318859,
+      "min_margin_db": 8.487961995100225,
+      "max_margin_db": 9.083405478794422,
+      "time_link_up_s": 180.0,
+      "data_volume_bits": 180000000.0,
+      "max_doppler_hz": 16544.101401416247,
+      "max_doppler_rate_hz_s": 201.57990264686254
+     },
+     {
+      "start_s": 17880.0,
+      "duration_s": 510.0,
+      "max_elev_deg": 52.8557025221916,
+      "min_margin_db": 8.474298816104042,
+      "max_margin_db": 20.397687252943033,
+      "time_link_up_s": 510.0,
+      "data_volume_bits": 510000000.0,
+      "max_doppler_hz": 49744.8358647305,
+      "max_doppler_rate_hz_s": 716.484671291533
+     },
+     {
+      "start_s": 23770.0,
+      "duration_s": 290.0,
+      "max_elev_deg": 8.870752370479028,
+      "min_margin_db": 8.454496064679294,
+      "max_margin_db": 10.30524291034499,
+      "time_link_up_s": 290.0,
+      "data_volume_bits": 290000000.0,
+      "max_doppler_hz": 28106.730973711372,
+      "max_doppler_rate_hz_s": 236.2388816644058
+     },
+     {
+      "start_s": 72020.0,
+      "duration_s": 470.0,
+      "max_elev_deg": 28.460183876989348,
+      "min_margin_db": 8.521409252250425,
+      "max_margin_db": 16.545433940038624,
+      "time_link_up_s": 470.0,
+      "data_volume_bits": 470000000.0,
+      "max_doppler_hz": 46918.51707075271,
+      "max_doppler_rate_hz_s": 470.16119673647836
+     },
+     {
+      "start_s": 77840.0,
+      "duration_s": 430.0,
+      "max_elev_deg": 18.771580810785895,
+      "min_margin_db": 8.552786739032516,
+      "max_margin_db": 13.957935077948495,
+      "time_link_up_s": 430.0,
+      "data_volume_bits": 430000000.0,
+      "max_doppler_hz": 42018.19821905559,
+      "max_doppler_rate_hz_s": 344.08767576416255
+     },
+     {
+      "start_s": 101410.0,
+      "duration_s": 470.0,
+      "max_elev_deg": 27.46183814637875,
+      "min_margin_db": 8.497069769717815,
+      "max_margin_db": 16.27468563633693,
+      "time_link_up_s": 470.0,
+      "data_volume_bits": 470000000.0,
+      "max_doppler_hz": 46174.54928428499,
+      "max_doppler_rate_hz_s": 449.172829635996
+     },
+     {
+      "start_s": 107230.0,
+      "duration_s": 420.0,
+      "max_elev_deg": 17.811124769006376,
+      "min_margin_db": 8.469419966479752,
+      "max_margin_db": 13.644559579864453,
+      "time_link_up_s": 420.0,
+      "data_volume_bits": 420000000.0,
+      "max_doppler_hz": 41859.10198338866,
+      "max_doppler_rate_hz_s": 338.75291415319055
+     },
+     {
+      "start_s": 155580.0,
+      "duration_s": 390.0,
+      "max_elev_deg": 14.699086398467268,
+      "min_margin_db": 8.545666948387765,
+      "max_margin_db": 12.636997347690201,
+      "time_link_up_s": 390.0,
+      "data_volume_bits": 390000000.0,
+      "max_doppler_hz": 38641.327963869946,
+      "max_doppler_rate_hz_s": 303.2801546015024
+     },
+     {
+      "start_s": 161330.0,
+      "duration_s": 480.0,
+      "max_elev_deg": 32.40807159571189,
+      "min_margin_db": 8.633610021804987,
+      "max_margin_db": 17.375466827053717,
+      "time_link_up_s": 480.0,
+      "data_volume_bits": 480000000.0,
+      "max_doppler_hz": 47384.53123966006,
+      "max_doppler_rate_hz_s": 510.0833069534877
+     },
+     {
+      "start_s": 184950.0,
+      "duration_s": 410.0,
+      "max_elev_deg": 16.347346033807035,
+      "min_margin_db": 8.528995173929605,
+      "max_margin_db": 13.163778957825532,
+      "time_link_up_s": 410.0,
+      "data_volume_bits": 410000000.0,
+      "max_doppler_hz": 39884.18897117789,
+      "max_doppler_rate_hz_s": 314.10811556541665
+     },
+     {
+      "start_s": 190730.0,
+      "duration_s": 480.0,
+      "max_elev_deg": 34.90103088663338,
+      "min_margin_db": 8.669802214148948,
+      "max_margin_db": 17.847431763024478,
+      "time_link_up_s": 480.0,
+      "data_volume_bits": 480000000.0,
+      "max_doppler_hz": 48097.349941306406,
+      "max_doppler_rate_hz_s": 544.6306128594169
+     },
+     {
+      "start_s": 239200.0,
+      "duration_s": 210.0,
+      "max_elev_deg": 6.911706193281768,
+      "min_margin_db": 8.544924944438623,
+      "max_margin_db": 9.404232054156427,
+      "time_link_up_s": 210.0,
+      "data_volume_bits": 210000000.0,
+      "max_doppler_hz": 19991.059685699995,
+      "max_doppler_rate_hz_s": 216.47192375223062
+     },
+     {
+      "start_s": 244830.0,
+      "duration_s": 510.0,
+      "max_elev_deg": 65.71653503389304,
+      "min_margin_db": 8.515948550253515,
+      "max_margin_db": 21.511013432827827,
+      "time_link_up_s": 510.0,
+      "data_volume_bits": 510000000.0,
+      "max_doppler_hz": 50235.0813249687,
+      "max_doppler_rate_hz_s": 816.237211308351
+     },
+     {
+      "start_s": 250810.0,
+      "duration_s": 230.0,
+      "max_elev_deg": 7.326857363917783,
+      "min_margin_db": 8.506479768991827,
+      "max_margin_db": 9.581617110566444,
+      "time_link_up_s": 230.0,
+      "data_volume_bits": 230000000.0,
+      "max_doppler_hz": 21772.536300518343,
+      "max_doppler_rate_hz_s": 212.47940054495945
+     }
+    ],
+    "total_link_up_s": 5480.0,
+    "total_volume_gbit": 5.48
+   }
+  },
+  "X 8.2 GHz": {
+   "freq_hz": 8200000000.0,
+   "data_rate_bps": 10000000.0,
+   "free_space": {
+    "passes": [
+     {
+      "start_s": 12200.0,
+      "duration_s": 180.0,
+      "max_elev_deg": 6.317428860318859,
+      "min_margin_db": 11.613714911878692,
+      "max_margin_db": 12.100902233281221,
+      "time_link_up_s": 180.0,
+      "data_volume_bits": 1800000000.0,
+      "max_doppler_hz": 61664.37795073328,
+      "max_doppler_rate_hz_s": 751.3432735019422
+     },
+     {
+      "start_s": 17880.0,
+      "duration_s": 510.0,
+      "max_elev_deg": 52.8557025221916,
+      "min_margin_db": 11.604861698299676,
+      "max_margin_db": 22.717057413901745,
+      "time_link_up_s": 510.0,
+      "data_volume_bits": 5100000000.0,
+      "max_doppler_hz": 185412.57004126822,
+      "max_doppler_rate_hz_s": 2670.5337748138963
+     },
+     {
+      "start_s": 23770.0,
+      "duration_s": 290.0,
+      "max_elev_deg": 8.870752370479028,
+      "min_margin_db": 11.587355811813513,
+      "max_margin_db": 13.095553695329915,
+      "time_link_up_s": 290.0,
+      "data_volume_bits": 2900000000.0,
+      "max_doppler_hz": 104761.45181110602,
+      "max_doppler_rate_hz_s": 880.526740749149
+     },
+     {
+      "start_s": 72020.0,
+      "duration_s": 470.0,
+      "max_elev_deg": 28.460183876989348,
+      "min_margin_db": 11.64523128139901,
+      "max_margin_db": 18.935913156346988,
+      "time_link_up_s": 470.0,
+      "data_volume_bits": 4700000000.0,
+      "max_doppler_hz": 174878.10908189646,
+      "max_doppler_rate_hz_s": 1752.419006017783
+     },
+     {
+      "start_s": 77840.0,
+      "duration_s": 430.0,
+      "max_elev_deg": 18.771580810785895,
+      "min_margin_db": 11.672764300107264,
+      "max_margin_db": 16.43490639525867,
+      "time_link_up_s": 430.0,
+      "data_volume_bits": 4300000000.0,
+      "max_doppler_hz": 156613.28427102536,
+      "max_doppler_rate_hz_s": 1282.508609666424
+     },
+     {
+      "start_s": 101410.0,
+      "duration_s": 470.0,
+      "max_elev_deg": 27.46183814637875,
+      "min_margin_db": 11.621754252448358,
+      "max_margin_db": 18.67119432337454,
+      "time_link_up_s": 470.0,
+      "data_volume_bits": 4700000000.0,
+      "max_doppler_hz": 172105.13824142588,
+      "max_doppler_rate_hz_s": 1674.1896377341668
+     },
+     {
+      "start_s": 107230.0,
+      "duration_s": 420.0,
+      "max_elev_deg": 17.811124769006376,
+      "min_margin_db": 11.599727766468124,
+      "max_margin_db": 16.136412241515774,
+      "time_link_up_s": 420.0,
+      "data_volume_bits": 4200000000.0,
+      "max_doppler_hz": 156020.28921081228,
+      "max_doppler_rate_hz_s": 1262.6244982073463
+     },
+     {
+      "start_s": 155580.0,
+      "duration_s": 390.0,
+      "max_elev_deg": 14.699086398467268,
+      "min_margin_db": 11.669394507849706,
+      "max_margin_db": 15.181596416987436,
+      "time_link_up_s": 390.0,
+      "data_volume_bits": 3900000000.0,
+      "max_doppler_hz": 144026.76786533342,
+      "max_doppler_rate_hz_s": 1130.407848969236
+     },
+     {
+      "start_s": 161330.0,
+      "duration_s": 480.0,
+      "max_elev_deg": 32.40807159571189,
+      "min_margin_db": 11.735842745808544,
+      "max_margin_db": 19.746382080976804,
+      "time_link_up_s": 480.0,
+      "data_volume_bits": 4800000000.0,
+      "max_doppler_hz": 176615.0709841875,
+      "max_doppler_rate_hz_s": 1901.2195986448176
+     },
+     {
+      "start_s": 184950.0,
+      "duration_s": 410.0,
+      "max_elev_deg": 16.347346033807035,
+      "min_margin_db": 11.648383144198892,
+      "max_margin_db": 15.678281508837433,
+      "time_link_up_s": 410.0,
+      "data_volume_bits": 4100000000.0,
+      "max_doppler_hz": 148659.24980166304,
+      "max_doppler_rate_hz_s": 1170.7666125620076
+     },
+     {
+      "start_s": 190730.0,
+      "duration_s": 480.0,
+      "max_elev_deg": 34.90103088663338,
+      "min_margin_db": 11.767712168301404,
+      "max_margin_db": 20.207718229655075,
+      "time_link_up_s": 480.0,
+      "data_volume_bits": 4800000000.0,
+      "max_doppler_hz": 179271.94069032389,
+      "max_doppler_rate_hz_s": 2029.986829748736
+     },
+     {
+      "start_s": 239200.0,
+      "duration_s": 210.0,
+      "max_elev_deg": 6.911706193281768,
+      "min_margin_db": 11.667629163615135,
+      "max_margin_db": 12.369147633197532,
+      "time_link_up_s": 210.0,
+      "data_volume_bits": 2100000000.0,
+      "max_doppler_hz": 74512.1315557909,
+      "max_doppler_rate_hz_s": 806.8498976219505
+     },
+     {
+      "start_s": 244830.0,
+      "duration_s": 510.0,
+      "max_elev_deg": 65.71653503389304,
+      "min_margin_db": 11.639362628203248,
+      "max_margin_db": 23.81707249679643,
+      "time_link_up_s": 510.0,
+      "data_volume_bits": 5100000000.0,
+      "max_doppler_hz": 187239.84857488333,
+      "max_doppler_rate_hz_s": 3042.338696694763
+     },
+     {
+      "start_s": 250810.0,
+      "duration_s": 230.0,
+      "max_elev_deg": 7.326857363917783,
+      "min_margin_db": 11.631052016524468,
+      "max_margin_db": 12.509695238396962,
+      "time_link_up_s": 230.0,
+      "data_volume_bits": 2300000000.0,
+      "max_doppler_hz": 81152.18075647745,
+      "max_doppler_rate_hz_s": 791.9686747584852
+     }
+    ],
+    "total_link_up_s": 5480.0,
+    "total_volume_gbit": 54.8
+   },
+   "itu_p0.1": {
+    "passes": [
+     {
+      "start_s": 12200.0,
+      "duration_s": 180.0,
+      "max_elev_deg": 6.317428860318859,
+      "min_margin_db": 4.889630055361767,
+      "max_margin_db": 6.128674997647,
+      "time_link_up_s": 180.0,
+      "data_volume_bits": 1800000000.0,
+      "max_doppler_hz": 61664.37795073328,
+      "max_doppler_rate_hz_s": 751.3432735019422
+     },
+     {
+      "start_s": 17880.0,
+      "duration_s": 510.0,
+      "max_elev_deg": 52.8557025221916,
+      "min_margin_db": 4.847585713848421,
+      "max_margin_db": 22.004054538253687,
+      "time_link_up_s": 510.0,
+      "data_volume_bits": 5100000000.0,
+      "max_doppler_hz": 185412.57004126822,
+      "max_doppler_rate_hz_s": 2670.5337748138963
+     },
+     {
+      "start_s": 23770.0,
+      "duration_s": 290.0,
+      "max_elev_deg": 8.870752370479028,
+      "min_margin_db": 4.814236455163698,
+      "max_margin_db": 8.73641116436973,
+      "time_link_up_s": 290.0,
+      "data_volume_bits": 2900000000.0,
+      "max_doppler_hz": 104761.45181110602,
+      "max_doppler_rate_hz_s": 880.526740749149
+     },
+     {
+      "start_s": 72020.0,
+      "duration_s": 470.0,
+      "max_elev_deg": 28.460183876989348,
+      "min_margin_db": 4.934475403673634,
+      "max_margin_db": 17.669677402600076,
+      "time_link_up_s": 470.0,
+      "data_volume_bits": 4700000000.0,
+      "max_doppler_hz": 174878.10908189646,
+      "max_doppler_rate_hz_s": 1752.419006017783
+     },
+     {
+      "start_s": 77840.0,
+      "duration_s": 430.0,
+      "max_elev_deg": 18.771580810785895,
+      "min_margin_db": 4.9885553127359294,
+      "max_margin_db": 14.4620528713011,
+      "time_link_up_s": 430.0,
+      "data_volume_bits": 4300000000.0,
+      "max_doppler_hz": 156613.28427102536,
+      "max_doppler_rate_hz_s": 1282.508609666424
+     },
+     {
+      "start_s": 101410.0,
+      "duration_s": 470.0,
+      "max_elev_deg": 27.46183814637875,
+      "min_margin_db": 4.905044482090663,
+      "max_margin_db": 17.357195648833457,
+      "time_link_up_s": 470.0,
+      "data_volume_bits": 4700000000.0,
+      "max_doppler_hz": 172105.13824142588,
+      "max_doppler_rate_hz_s": 1674.1896377341668
+     },
+     {
+      "start_s": 107230.0,
+      "duration_s": 420.0,
+      "max_elev_deg": 17.811124769006376,
+      "min_margin_db": 4.844211538227004,
+      "max_margin_db": 14.042796699737554,
+      "time_link_up_s": 420.0,
+      "data_volume_bits": 4200000000.0,
+      "max_doppler_hz": 156020.28921081228,
+      "max_doppler_rate_hz_s": 1262.6244982073463
+     },
+     {
+      "start_s": 155580.0,
+      "duration_s": 390.0,
+      "max_elev_deg": 14.699086398467268,
+      "min_margin_db": 4.959290829688118,
+      "max_margin_db": 12.666803070695043,
+      "time_link_up_s": 390.0,
+      "data_volume_bits": 3900000000.0,
+      "max_doppler_hz": 144026.76786533342,
+      "max_doppler_rate_hz_s": 1130.407848969236
+     },
+     {
+      "start_s": 161330.0,
+      "duration_s": 480.0,
+      "max_elev_deg": 32.40807159571189,
+      "min_margin_db": 5.174312260622248,
+      "max_margin_db": 18.63419104927249,
+      "time_link_up_s": 480.0,
+      "data_volume_bits": 4800000000.0,
+      "max_doppler_hz": 176615.0709841875,
+      "max_doppler_rate_hz_s": 1901.2195986448176
+     },
+     {
+      "start_s": 184950.0,
+      "duration_s": 410.0,
+      "max_elev_deg": 16.347346033807035,
+      "min_margin_db": 4.968246402295026,
+      "max_margin_db": 13.402402049755867,
+      "time_link_up_s": 410.0,
+      "data_volume_bits": 4100000000.0,
+      "max_doppler_hz": 148659.24980166304,
+      "max_doppler_rate_hz_s": 1170.7666125620076
+     },
+     {
+      "start_s": 190730.0,
+      "duration_s": 480.0,
+      "max_elev_deg": 34.90103088663338,
+      "min_margin_db": 5.236103954982742,
+      "max_margin_db": 19.178918100159837,
+      "time_link_up_s": 480.0,
+      "data_volume_bits": 4800000000.0,
+      "max_doppler_hz": 179271.94069032389,
+      "max_doppler_rate_hz_s": 2029.986829748736
+     },
+     {
+      "start_s": 239200.0,
+      "duration_s": 210.0,
+      "max_elev_deg": 6.911706193281768,
+      "min_margin_db": 4.96459085218952,
+      "max_margin_db": 6.765705074964121,
+      "time_link_up_s": 210.0,
+      "data_volume_bits": 2100000000.0,
+      "max_doppler_hz": 74512.1315557909,
+      "max_doppler_rate_hz_s": 806.8498976219505
+     },
+     {
+      "start_s": 244830.0,
+      "duration_s": 510.0,
+      "max_elev_deg": 65.71653503389304,
+      "min_margin_db": 4.931423211225695,
+      "max_margin_db": 23.20459989007799,
+      "time_link_up_s": 510.0,
+      "data_volume_bits": 5100000000.0,
+      "max_doppler_hz": 187239.84857488333,
+      "max_doppler_rate_hz_s": 3042.338696694763
+     },
+     {
+      "start_s": 250810.0,
+      "duration_s": 230.0,
+      "max_elev_deg": 7.326857363917783,
+      "min_margin_db": 4.91511702278655,
+      "max_margin_db": 7.166148218450363,
+      "time_link_up_s": 230.0,
+      "data_volume_bits": 2300000000.0,
+      "max_doppler_hz": 81152.18075647745,
+      "max_doppler_rate_hz_s": 791.9686747584852
+     }
+    ],
+    "total_link_up_s": 5480.0,
+    "total_volume_gbit": 54.8
+   }
+  }
+ },
+ "validation_range_rate": {
+  "samples": 520,
+  "step_s": 10.0,
+  "max_abs_diff_m_s": 25.089789167592524,
+  "criterion_m_s": 1.0,
+  "criteria_met": false
+ },
+ "validation_range_rate_posthoc": {
+  "samples": 3718,
+  "step_s": 0.5,
+  "max_abs_diff_m_s": 0.061587585502564934,
+  "criterion_m_s": 1.0,
+  "criteria_met": true,
+  "post_hoc": true
+ }
+}

@@ -8,11 +8,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 def test_page_is_current_and_numbers_come_from_results():
     page = (ROOT / "docs" / "index.html").read_text()
-    out = subprocess.run([sys.executable, str(ROOT / "dashboard" / "build_static.py"), "--stdout"], capture_output=True,
+    out = subprocess.run([sys.executable, str(ROOT / "dashboard" / "build.py"), "--stdout"], capture_output=True,
                          text=True, check=True).stdout
-    assert out == page, "docs/index.html is stale: run dashboard/build_static.py"
+    assert out == page, "docs/index.html is stale: run python dashboard/build.py"
     rg = json.loads((ROOT / "results" / "validation_range.json").read_text())
-    assert f"{rg['n_samples']} ISS samples" in page
+    assert f'"n_samples":{rg["n_samples"]}' in page
 
 
 def test_readme_numbers_match_results():

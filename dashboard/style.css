@@ -1,0 +1,36 @@
+:root{--paper:#f6f7f8;--white:#fff;--ink:#172026;--ink-2:#4a5560;--ink-3:#6b7680;--line:#dce1e6;--blue:#2563a8;--green:#1f7a52;--red:#b4232f;--amber:#b86e10;
+--sans:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--blue)}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}.measure{max-width:70ch}
+.top{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:52px}.brand{font-weight:700;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:20px}.top nav a{color:var(--ink-2);text-decoration:none;font-size:.9rem}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.15;margin:0 0 .5em}h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:750;max-width:20ch}h2{font-size:clamp(1.4rem,2.6vw,1.8rem)}h3{font-size:1.05rem}
+p{margin:0 0 1em}.lede{font-size:1.1rem;color:var(--ink-2)}.small{font-size:.86rem;color:var(--ink-3)}
+.src{font-size:.76rem;color:var(--ink-3);margin-top:6px}.src code{background:#e7ebef;padding:0 4px;border-radius:3px;font-size:.74rem}
+header.hero{padding:48px 0 8px}section{padding:44px 0;border-top:1px solid var(--line)}section.first{border-top:0;padding-top:8px}
+.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px}
+fieldset{border:0;margin:0 0 14px;padding:0}legend{font-weight:650;font-size:.92rem;margin-bottom:6px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--ink-2)}
+input,select{font:inherit;font-size:.92rem;padding:6px 8px;border:1px solid #c9d1d9;border-radius:6px;background:var(--white);color:var(--ink);min-width:0}
+.margin{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.margin b{font-size:2.4rem;letter-spacing:-.03em}.margin span{color:var(--ink-2)}
+.ok{color:var(--green)}.no{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}thead th{font-size:.8rem;color:var(--ink-2);font-weight:600}tr.total td{font-weight:650;border-top:2px solid var(--ink)}
+.chart{position:relative;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:12px 12px 6px}.chart svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink-3);font:11.5px var(--sans)}svg .grid{stroke:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.84rem;color:var(--ink-2);margin:6px 2px 0}.legend i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:6px;padding:12px 14px;font-size:.9rem}
+.card.warn{border-left-color:var(--amber)}.card b.v{display:block;margin-bottom:4px}
+.seg{display:inline-flex;border:1px solid #c9d1d9;border-radius:6px;overflow:hidden;background:var(--white)}.seg button{border:0;border-right:1px solid #c9d1d9;background:transparent;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;color:var(--ink-2)}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.table{border:1px solid var(--line);border-radius:8px;overflow:auto;background:var(--white)}
+ul.limits{padding-left:18px;color:var(--ink-2)}ul.limits li{margin-bottom:8px}
+footer{padding:32px 0 50px;border-top:1px solid var(--line);font-size:.86rem;color:var(--ink-2)}
+.err{color:var(--red);font-size:.9rem;min-height:1.2em}
+@media (max-width:900px){.calc,.two,.cards{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.fields{grid-template-columns:1fr}.top nav a:not(.repo){display:none}}

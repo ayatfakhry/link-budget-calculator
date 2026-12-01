@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link budget calculator: satellite to ground, with ITU-R atmosphere and real passes</title>
+<meta name="description" content="Satellite-to-ground link budget in the browser: free-space loss, ITU-R atmospheric losses for three sites, margin over real passes.">
+<meta property="og:title" content="Link budget calculator"><meta property="og:type" content="website"><meta property="og:url" content="__PAGES__">
+<meta property="og:description" content="Satellite-to-ground link budget with ITU-R atmospheric losses and margin over real passes. Open source.">
+<style>__CSS__</style></head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="#top">Link budget calculator</a>
+<nav aria-label="Sections"><a href="#calc">Calculator</a><a href="#elev">Elevation</a><a href="#passes">Passes</a><a href="#checks">Checks</a><a href="#limits">Limits</a><a class="repo" href="__REPO__">Code</a></nav></div></header>
+<main id="top">
+<header class="hero"><div class="wrap">
+  <h1>Will the downlink close?</h1>
+  <p class="lede measure">A satellite-to-ground radio link budget: how much signal survives the distance, the atmosphere and the
+    receiver's own noise, and how much margin is left over the rate you need. Change any number below; the budget updates as you type.</p>
+</div></header>
+
+<section class="first" id="calc"><div class="wrap"><div class="calc">
+  <div class="panel">
+    <label style="margin-bottom:12px">Start from an example <select id="ex"></select></label>
+    <fieldset><legend>Transmitter (satellite)</legend><div class="fields">
+      <label>Frequency (MHz)<input id="f" type="number" step="any"></label><label>Transmit power (W)<input id="p" type="number" step="any"></label>
+      <label>Antenna gain (dBi)<input id="gt" type="number" step="any"></label><label>Cable and transmit losses (dB)<input id="lt" type="number" step="any"></label></div></fieldset>
+    <fieldset><legend>Geometry</legend><div class="fields">
+      <label>Orbit altitude (km)<input id="alt" type="number" step="any"></label><label>Elevation at the station (deg)<input id="el" type="number" step="any"></label>
+      <label>Or a fixed distance (km)<input id="dist" type="number" step="any" placeholder="from altitude and elevation"></label><label>Other losses you know (dB)<input id="ol" type="number" step="any"></label></div></fieldset>
+    <fieldset><legend>Atmosphere, ITU-R models (precomputed)</legend><div class="fields">
+      <label>Site<select id="site"><option value="">None: free space only</option></select></label>
+      <label>Band table<select id="band"></select></label>
+      <label>Loss exceeded<select id="pp"></select></label>
+      <label>What it adds<input id="atm" readonly></label></div></fieldset>
+    <fieldset><legend>Receiver (ground station)</legend><div class="fields">
+      <label>Antenna<select id="rxm"><option value="gain">gain in dBi</option><option value="dish">dish diameter</option></select></label>
+      <label>Gain (dBi)<input id="rg" type="number" step="any"></label><label>Dish diameter (m)<input id="dd" type="number" step="any"></label>
+      <label>Dish efficiency<input id="de" type="number" step="any" value="0.55"></label><label>Antenna temperature (K)<input id="ta" type="number" step="any"></label>
+      <label>LNA noise figure (dB)<input id="nf" type="number" step="any"></label></div></fieldset>
+    <fieldset><legend>Data</legend><div class="fields">
+      <label>Data rate (bit/s)<input id="rb" type="number" step="any"></label>
+      <label>Required Eb/N0<select id="rq"><option value="ber">uncoded BPSK/QPSK at a target BER</option><option value="manual">my modem's value (dB)</option></select></label>
+      <label>Target BER<input id="ber" type="number" step="any" value="1e-5"></label><label>Required Eb/N0 (dB)<input id="req" type="number" step="any"></label>
+      <label>Implementation loss (dB)<input id="il" type="number" step="any"></label></div></fieldset>
+  </div>
+  <div>
+    <div class="panel"><div class="margin"><b id="mval"></b><span id="mtext"></span></div><table id="out"></table><p class="err" id="err" role="alert"></p></div>
+    <div class="chart" id="ladder" style="margin-top:14px"></div>
+  </div>
+</div></div></section>
+
+<section id="elev"><div class="wrap">
+  <h2>Margin across the pass</h2>
+  <p class="measure">The same link from the horizon to overhead. Low elevations are hardest: the path is longest and runs through the most
+    atmosphere. With a site selected, the second line includes its ITU-R losses and the extra sky noise they bring.</p>
+  <div class="chart" id="elchart"></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Free space</span><span><i style="background:var(--amber)"></i>With the selected ITU-R losses</span><span><i style="background:var(--red)"></i>0 dB: the link stops closing</span></div>
+</div></section>
+
+<section id="passes"><div class="wrap">
+  <h2>Three days of real passes over Cairo</h2>
+  <p class="measure" id="pass-text"></p>
+  <div class="seg" role="group" aria-label="Link" id="pass-link"></div>
+  <div class="two" style="margin-top:14px"><div class="chart" id="pass-chart"></div><div class="table"><table id="pass-table"></table></div></div>
+  <div id="pass-src"></div>
+</div></section>
+
+<section id="checks"><div class="wrap"><h2>How it was checked</h2><div class="cards" id="cards"></div><div id="check-src"></div></div></section>
+<section id="limits"><div class="wrap"><h2>Limits</h2><ul class="limits measure" id="limits-list"></ul></div></section>
+</main>
+<footer><div class="wrap"><p>Link budget calculator __VERSION__. Textbook formulas in Python and JavaScript; atmospheric losses from the ITU-R
+recommendations through the open itur package; orbit and geometry from Skyfield and SGP4. Not checked against a measured link.</p>
+<p>Code and every result file: <a href="__REPO__">__REPO__</a>. Numbers on this page come from the result files when it is built.</p></div></footer>
+<script>__LB__</script><script>__ATM__</script>
+<script>window.DATA = __DATA__;</script>
+<script>__APP__</script>
+</body></html>
